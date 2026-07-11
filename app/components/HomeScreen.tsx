@@ -30,7 +30,7 @@ const guides = [
 
 export default function HomeScreen({ onSelect }: HomeScreenProps) {
   return (
-    <>
+    <div className="homeScreen">
       <div className="pill">🛡 RSA • Your Support Team</div>
 
       <h1 className="h1" style={{ marginTop: 18 }}>
@@ -48,17 +48,18 @@ export default function HomeScreen({ onSelect }: HomeScreenProps) {
           marginTop: 24,
         }}
       >
-        {guides.map((guide) => (
-          <button
-            key={guide.path}
-            className="btn"
-            type="button"
-            onClick={() => onSelect(guide.path)}
-            style={{
-              padding: 20,
-              textAlign: "left",
-            }}
-          >
+{guides.map((guide, index) => ( 
+            <button
+  key={guide.path}
+  className="btn supportCard"
+  type="button"
+  onClick={() => onSelect(guide.path)}
+  style={{
+    padding: 20,
+    textAlign: "left",
+    animationDelay: `${180 + index * 240}ms`,
+  }}
+>
             <div
               style={{
                 display: "flex",
@@ -120,7 +121,7 @@ export default function HomeScreen({ onSelect }: HomeScreenProps) {
       >
         Your RSA Team helps you find the words to connect with a real person.
       </p>
-    </>
+   </div>
   );
 }
 

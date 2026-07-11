@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import CoachSelection from "./components/CoachSelection";
 import CoachIntro from "./components/CoachIntro";
+import WelcomeScreen from "./components/WelcomeScreen";
 import HomeScreen, {
+  
   type SupportPath,
 } from "./components/HomeScreen";
 
@@ -37,6 +39,7 @@ export default function HomePage() {
   const [voiceChoice, setVoiceChoice] = useState<VoiceChoice | null>(null);
   const [feeling, setFeeling] = useState<Feeling | null>(null);
   const [detail, setDetail] = useState("");
+  const [welcomeSeen, setWelcomeSeen] = useState(false);
   const [aiText, setAiText] = useState("");
   const [choice, setChoice] = useState<NextStep | null>(null);
   const [supportPath, setSupportPath] =
@@ -196,6 +199,13 @@ return "Done.";
       setAiTeacherLoading(false);
     }
   }
+  if (!welcomeSeen) {
+  return (
+    <main className="card">
+      <WelcomeScreen onBegin={() => setWelcomeSeen(true)} />
+    </main>
+  );
+}
 if (!supportPath) {
   return (
     <main className="card">
