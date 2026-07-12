@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import CoachSelection from "./components/CoachSelection";
 import CoachIntro from "./components/CoachIntro";
 import WelcomeScreen from "./components/WelcomeScreen";
+import SplashScreen from "./components/SplashScreen";
 import HomeScreen, {
   
   type SupportPath,
@@ -35,6 +36,7 @@ export default function HomePage() {
   const [coachIntroSeen, setCoachIntroSeen] = useState(false);
   const [aiTeacherQuestion, setAiTeacherQuestion] = useState("");
   const [aiTeacherLoading, setAiTeacherLoading] = useState(false);
+  const [showSplash, setShowSplash] = useState(true);
   const [step, setStep] = useState<Step>(1);
   const [voiceChoice, setVoiceChoice] = useState<VoiceChoice | null>(null);
   const [feeling, setFeeling] = useState<Feeling | null>(null);
@@ -199,6 +201,16 @@ return "Done.";
       setAiTeacherLoading(false);
     }
   }
+  if (showSplash) {
+  return (
+    <SplashScreen
+      onComplete={() => {
+        setShowSplash(false);
+        setWelcomeSeen(true);
+      }}
+    />
+  );
+}
   if (!welcomeSeen) {
   return (
     <main className="card">
@@ -206,6 +218,7 @@ return "Done.";
     </main>
   );
 }
+
 if (!supportPath) {
   return (
     <main className="card">
@@ -213,6 +226,7 @@ if (!supportPath) {
     </main>
   );
 }
+
 if (supportPath === "Counselor") {
   return (
     <main className="card">

@@ -1,3 +1,10 @@
+.rsaCinematicStage {
+  width: min(94vw, 760px) !important;
+  height: min(92vh, 720px) !important;
+  position: relative !important;
+  display: grid !important;
+  place-items: center !important;
+}
 :root { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
@@ -31,7 +38,7 @@ body {
 textarea { width: 100%; resize: none; padding: 12px; border-radius: 14px; border: 1px solid #e8e8e8; font-size: 14px; line-height: 1.35; outline: none; }
 textarea:focus { border-color: #d0d0d0; }
 
-..welcomeScreen {
+.welcomeScreen {
   opacity: 1;
   transform: translateY(0) scale(1);
   transition:
@@ -97,4 +104,437 @@ textarea:focus { border-color: #d0d0d0; }
     opacity: 1;
     transform: none;
   }
+}
+/* ------------------------ */
+/* RSA SPLASH SCREEN */
+/* ------------------------ */
+
+.splashScreen{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  overflow:hidden;
+  z-index:9999;
+}
+
+.rsaPath{
+  position:absolute;
+  width:220px;
+  height:420px;
+}
+
+.rsaPath path{
+  fill:none;
+  stroke:#d61e24;
+  stroke-width:14;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+
+  stroke-dasharray:1200;
+  stroke-dashoffset:1200;
+
+  animation:drawPath 2.2s ease forwards;
+}
+
+@keyframes drawPath{
+
+from{
+stroke-dashoffset:1200;
+}
+
+to{
+stroke-dashoffset:0;
+}
+
+}
+
+.shootingStar{
+
+position:absolute;
+
+width:18px;
+height:18px;
+
+border-radius:50%;
+
+background:gold;
+
+box-shadow:
+0 0 20px gold,
+0 0 45px gold;
+
+animation:
+starMove 2.2s ease forwards,
+starGlow 1.2s ease infinite;
+
+}
+
+@keyframes starGlow{
+
+0%,100%{
+
+transform:scale(1);
+
+}
+
+50%{
+
+transform:scale(1.25);
+
+}
+
+}
+
+@keyframes starMove{
+
+0%{
+
+transform:
+translate(-70px,180px);
+
+}
+
+100%{
+
+transform:
+translate(68px,-190px);
+
+}
+
+}
+
+.rsaReveal{
+
+opacity:0;
+
+text-align:center;
+
+animation:
+
+fadeRSA 1s ease forwards;
+
+animation-delay:2.1s;
+
+}
+
+@keyframes fadeRSA{
+
+to{
+
+opacity:1;
+
+}
+
+}
+
+.rsaReveal h1{
+
+font-size:82px;
+
+font-weight:900;
+
+letter-spacing:6px;
+
+color:white;
+
+margin:0;
+
+}
+
+.rsaReveal p{
+
+margin-top:10px;
+
+font-size:26px;
+
+letter-spacing:8px;
+
+color:white;
+
+}
+
+.rsaReveal span{
+
+display:block;
+
+margin-top:20px;
+
+font-size:20px;
+
+color:#d61e24;
+
+font-weight:700;
+
+}
+/* =====================================
+   RSA CINEMATIC ANIMATION KEYFRAMES
+===================================== */
+
+@keyframes rsaDrawTrail {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes rsaGlowSettle {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.58;
+  }
+}
+
+@keyframes rsaCoreSettle {
+  from {
+    stroke-width: 28;
+  }
+
+  to {
+    stroke-width: 22;
+  }
+}
+
+@keyframes rsaStarWake {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rsaStarBreathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+
+  50% {
+    filter: brightness(1.9);
+  }
+}
+
+@keyframes rsaStarShrink {
+  from {
+    transform: scale(1.35);
+  }
+
+  to {
+    transform: scale(0.52);
+  }
+}
+
+@keyframes rsaStarRest {
+  0%,
+  88%,
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+  }
+
+  94% {
+    opacity: 0.78;
+    filter: brightness(1.35);
+  }
+}
+
+@keyframes rsaWordsIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+    filter: blur(7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes rsaBeginIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .rsaCinematicMark {
+    width: 98vw;
+  }
+
+  .rsaCinematicWords {
+    margin-top: 170px;
+  }
+
+  .rsaCinematicTagline {
+    letter-spacing: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsaTrailGlow,
+  .rsaTrailCore,
+  .rsaMovingStar,
+  .rsaStarShape,
+  .rsaCinematicWords h1,
+  .rsaCinematicTagline,
+  .rsaCinematicPromise,
+  .rsaCinematicBegin {
+    animation-delay: 0ms;
+    animation-duration: 1ms;
+  }
+}
+/* =====================================
+   RSA CINEMATIC STAR OPENING
+===================================== */
+
+.rsaCinematicStage {
+  position: relative;
+  width: min(94vw, 760px);
+  height: min(92vh, 720px);
+  display: grid;
+  place-items: center;
+}
+
+.rsaCinematicMark {
+  position: absolute;
+  width: min(90vw, 590px);
+  height: auto;
+  overflow: visible;
+}
+
+.rsaCinematicWords {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  margin-top: 205px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.rsaCinematicWords h1 {
+  margin: 0;
+  color: white;
+  font-size: clamp(62px, 10vw, 102px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+}
+
+.rsaCinematicTagline {
+  margin: 20px 0 0;
+  color: white;
+  font-size: clamp(14px, 2.6vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.34em;
+}
+
+.rsaCinematicTagline strong {
+  color: #f01d2b;
+}
+
+.rsaCinematicPromise {
+  margin: 18px 0 0;
+  color: #f01d2b;
+  font-size: clamp(17px, 3vw, 24px);
+  font-weight: 800;
+}
+
+.rsaCinematicBegin {
+  min-width: 240px;
+  margin-top: 30px;
+  padding: 15px 38px;
+  border: 1px solid rgba(248, 189, 53, 0.95);
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.82);
+  color: #f8c955;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* RSA splash composition adjustment */
+
+.rsaCinematicMark {
+  top: 42%;
+  left: 50%;
+  width: min(76vw, 500px);
+  transform: translate(-50%, -50%);
+}
+
+.rsaCinematicWords {
+  margin-top: 255px;
+}
+
+.rsaCinematicWords h1 {
+  position: relative;
+  z-index: 3;
+}
+
+.rsaCinematicTagline,
+.rsaCinematicPromise,
+.rsaCinematicBegin {
+  position: relative;
+  z-index: 3;
+}
+.rsaTrailGlow {
+  animation:
+    rsaDrawTrail 4.8s cubic-bezier(0.45, 0, 0.2, 1) 1.6s forwards,
+    rsaGlowSettle 1.2s ease 6.4s forwards;
+}
+
+.rsaTrailCore {
+  animation:
+    rsaDrawTrail 4.8s cubic-bezier(0.45, 0, 0.2, 1) 1.6s forwards,
+    rsaCoreSettle 1.2s ease 6.4s forwards;
+}
+/* Sync star and words with slower cinematic path */
+
+.rsaStarShape {
+  animation:
+    rsaStarShrink 4.8s cubic-bezier(0.45, 0, 0.2, 1) 1.6s forwards;
+}
+
+.rsaMovingStar {
+  animation:
+    rsaStarWake 700ms ease 800ms forwards,
+    rsaStarBreathe 900ms ease-in-out 800ms 1,
+    rsaStarRest 5.5s ease-in-out 6.4s infinite;
+}
+
+.rsaCinematicWords h1 {
+  animation:
+    rsaWordsIn 950ms cubic-bezier(0.22, 1, 0.36, 1) 6.8s forwards;
+}
+
+.rsaCinematicTagline {
+  animation:
+    rsaWordsIn 850ms ease 7.35s forwards;
+}
+
+.rsaCinematicPromise {
+  animation:
+    rsaWordsIn 850ms ease 7.75s forwards;
+}
+
+.rsaCinematicBegin {
+  animation:
+    rsaBeginIn 900ms ease 8.6s forwards;
 }
