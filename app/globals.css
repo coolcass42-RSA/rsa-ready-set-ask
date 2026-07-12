@@ -538,3 +538,267 @@ font-weight:700;
   animation:
     rsaBeginIn 900ms ease 8.6s forwards;
 }
+/* =====================================
+   THE BRAVE PATH — FOUNDATION
+===================================== */
+
+.braveSplash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 38%,
+      rgba(120, 0, 8, 0.16),
+      transparent 42%
+    ),
+    #020202;
+  color: #ffffff;
+}
+
+.braveStage {
+  position: relative;
+  width: min(94vw, 780px);
+  height: min(92vh, 760px);
+  display: grid;
+  place-items: center;
+}
+
+.braveMark {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: min(76vw, 540px);
+  height: auto;
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+
+/* Every road layer starts hidden */
+.bravePathGlow,
+.bravePathBrush,
+.bravePathCore {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+/* Wide atmospheric red bloom */
+.bravePathGlow {
+  stroke: rgba(218, 0, 24, 0.42);
+  stroke-width: 62;
+  filter: url("#braveRedGlow");
+}
+
+/* Human brush texture */
+.bravePathBrush {
+  stroke: rgba(255, 37, 48, 0.72);
+  stroke-width: 36;
+  filter: url("#braveRedGlow");
+}
+
+.braveBrushOne {
+  transform: translateX(-4px);
+  opacity: 0.72;
+}
+
+.braveBrushTwo {
+  transform: translateX(5px);
+  opacity: 0.44;
+}
+
+/* Clean finished road */
+.bravePathCore {
+  stroke: #ef1f2d;
+  stroke-width: 21;
+  filter: url("#braveRedGlow");
+}
+
+/* Gold star */
+.braveMovingStar {
+  opacity: 0;
+  transform-origin: center;
+}
+
+.braveStarShape {
+  transform-origin: center;
+}
+
+/* Text composition */
+.braveWords {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  margin-top: 280px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.braveWords h1 {
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(64px, 10vw, 104px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  text-shadow:
+    0 0 22px rgba(255, 255, 255, 0.14),
+    0 14px 36px rgba(0, 0, 0, 0.7);
+}
+
+.braveTagline {
+  margin: 20px 0 0;
+  color: #ffffff;
+  font-size: clamp(14px, 2.5vw, 22px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+}
+
+.braveTagline strong {
+  color: #ef1f2d;
+}
+
+.bravePromise {
+  margin: 18px 0 0;
+  color: #ef1f2d;
+  font-size: clamp(17px, 3vw, 24px);
+  font-weight: 800;
+}
+
+.braveBegin {
+  min-width: 240px;
+  margin-top: 30px;
+  padding: 15px 38px;
+  border: 1px solid rgba(246, 183, 43, 0.95);
+  border-radius: 12px;
+  background: rgba(8, 8, 8, 0.84);
+  box-shadow:
+    0 0 16px rgba(246, 183, 43, 0.34),
+    inset 0 0 12px rgba(246, 183, 43, 0.08);
+  color: #f8c955;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  pointer-events: auto;
+}
+/* =====================================
+   BRAVE PATH ANIMATIONS
+===================================== */
+
+@keyframes braveDrawRoad {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes braveGlowFade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: .55;
+  }
+}
+
+@keyframes braveRoadFinish {
+  from {
+    stroke-width: 26;
+  }
+  to {
+    stroke-width: 21;
+  }
+}
+
+@keyframes braveStarAppear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes braveStarPulse {
+  0%,100%{
+    transform:scale(1);
+    filter:brightness(1);
+  }
+
+  50%{
+    transform:scale(1.18);
+    filter:brightness(2);
+  }
+}
+
+@keyframes braveWordsIn{
+  from{
+    opacity:0;
+    transform:translateY(20px) scale(.98);
+    filter:blur(6px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0) scale(1);
+    filter:blur(0);
+  }
+}
+
+@keyframes braveButtonIn{
+  from{
+    opacity:0;
+    transform:translateY(14px);
+  }
+
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+.bravePathGlow{
+  animation:
+    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards,
+    braveGlowFade 1.2s ease 6.7s forwards;
+}
+
+.bravePathBrush{
+  animation:
+    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards;
+}
+
+.bravePathCore{
+  animation:
+    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards,
+    braveRoadFinish 1.2s ease 6.7s forwards;
+}
+
+.braveMovingStar{
+  opacity:0;
+  animation:
+    braveStarAppear .2s linear 1.15s forwards;
+}
+
+.braveStarShape{
+  animation:
+    braveStarPulse 2.4s ease-in-out infinite;
+}
+
+.braveWords{
+  opacity:0;
+  animation:
+    braveWordsIn 1.2s ease 7.0s forwards;
+}
+
+.braveBegin{
+  opacity:0;
+  animation:
+    braveButtonIn .9s ease 7.4s forwards;
+}
