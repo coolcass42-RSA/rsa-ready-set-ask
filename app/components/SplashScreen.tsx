@@ -1,18 +1,19 @@
 "use client";
 
+import type { CSSProperties } from "react";
 
 const TIMING = {
-  starStart: 2.2,
-  starReveal: 2.36,
-  paintStart: 2.5,
+  starStart: 0.8,
+  starReveal: 0.72,
+  paintStart: 0.8,
 
-  starDuration: 6.72,
-  paintDuration: 6.42,
+  starDuration: 5.6,
+  paintDuration: 5.6,
 
-  rsaReveal: 9.65,
-  taglineReveal: 10.35,
-  promiseReveal: 11.6,
-  buttonReveal: 12.5,
+  rsaReveal: 7.05,
+  taglineReveal: 7.78,
+  promiseReveal: 9.05,
+  buttonReveal: 10.15,
 } as const;
 type SplashScreenProps = {
   onComplete: () => void;
@@ -25,14 +26,19 @@ type SplashScreenProps = {
   confident climb toward the star
 */
 const BRAVE_PATH =
-  "M 82 520 C 270 520 455 470 395 350 C 350 275 230 270 190 205 C 150 125 315 78 500 54";
-;
+  "M 66 520 C 242 526 446 501 432 378 C 423 302 315 282 207 234 C 101 187 124 111 245 72 C 334 43 455 32 522 38";
 
 export default function SplashScreen({
   onComplete,
 }: SplashScreenProps) {
+  const motionStyle = {
+    "--brave-star-start": `${TIMING.starStart}s`,
+    "--brave-star-duration": `${TIMING.starDuration}s`,
+    "--brave-star-end": `${TIMING.starStart + TIMING.starDuration}s`,
+  } as CSSProperties;
+
   return (
-    <main className="braveSplash">
+    <main className="braveSplash" style={motionStyle}>
       <div className="braveStage">
         <svg
           className="braveMark"
@@ -43,20 +49,22 @@ export default function SplashScreen({
             <linearGradient
   id="bravePathGradient"
   x1="0%"
-  y1="100%"
+   y1="0%"
   x2="100%"
   y2="0%"
 >
-  <stop offset="0%" stopColor="#ffd65a" />
-  <stop offset="10%" stopColor="#ffb000" />
-  <stop offset="24%" stopColor="#ff5a1f" />
-  <stop offset="48%" stopColor="#ff202f" />
-  <stop offset="100%" stopColor="#d70724" />
+ <stop offset="0%" stopColor="#f6b72b" />
+<stop offset="10%" stopColor="#ffb000" />
+<stop offset="24%" stopColor="#ff5a1f" />
+<stop offset="48%" stopColor="#ff202f" />
+<stop offset="72%" stopColor="#ef1728" />
+<stop offset="100%" stopColor="#d70724" />
 </linearGradient>
             <linearGradient id="braveTailGradient" x1="0%" y1="0%" x2="100%" y2="0%">
   <stop offset="0%" stopColor="#f6b72b" stopOpacity="0" />
-  <stop offset="65%" stopColor="#f6b72b" stopOpacity="0.35" />
-  <stop offset="100%" stopColor="#ffe29a" stopOpacity="0.95" />
+  <stop offset="48%" stopColor="#f6b72b" stopOpacity="0.2" />
+  <stop offset="78%" stopColor="#ffd76a" stopOpacity="0.58" />
+  <stop offset="100%" stopColor="#fff4bf" stopOpacity="0.92" />
 </linearGradient>
 <radialGradient id="braveStarGradient">
     <stop offset="0%" stopColor="#ffffff"/>
@@ -127,7 +135,7 @@ export default function SplashScreen({
       fill="freeze"
       calcMode="spline"
       keyTimes="0;1"
-      keySplines="0.42 0 0.18 1"
+      keySplines="0.22 1 0.36 1"
     />
   </path>
 </mask>
@@ -135,7 +143,7 @@ export default function SplashScreen({
 
           {/* Soft red atmosphere around the road */}
           {/* Soft atmosphere behind the painted road */}
-<g mask="url(#braveRevealMask)">
+<g className="bravePaintedPath" mask="url(#braveRevealMask)">
     <path
   className="bravePathGlow"
   d={BRAVE_PATH}
@@ -197,19 +205,42 @@ export default function SplashScreen({
   to="1"
   fill="freeze"
 />
+<path
+  className="braveCometTail"
+  d="M -46 0 C -31 -6 -17 -4 -4 0 C -17 4 -31 6 -46 0 Z"
+  fill="url(#braveTailGradient)"
+/>
  
   <g className="braveStarShape">
-    <polygon
-      fill="#f6b72b"
-      points="0,-20 5,-5 20,0 5,5 0,20 -5,5 -20,0 -5,-5"
-    />
+   <polygon
+  className="braveStarOuter"
+  fill="url(#braveStarGradient)"
+  points="0,-22 5,-6 22,0 5,6 0,22 -5,6 -22,0 -5,-6"
+/>
 
     <polygon
-      fill="#ffe29a"
-      points="0,-12 4,-4 12,0 4,4 0,12 -4,4 -12,0 -4,-4"
-    />
+  className="braveStarInner"
+  fill="#fff4bf"
+  points="0,-11 4,-4 11,0 4,4 0,11 -4,4 -11,0 -4,-4"
+/>
+<circle
+  className="braveStarHalo"
+  cx="0"
+  cy="0"
+  r="10"
+  fill="rgba(255, 215, 92, 0.34)"
+/>
   </g>
 </g>
+<circle
+  className="braveArrivalPulse"
+  cx="0"
+  cy="0"
+  r="18"
+  fill="none"
+  stroke="#fff4bf"
+  strokeWidth="3"
+/>
 
   <animateMotion
     begin={`${TIMING.starStart}s`}
@@ -218,11 +249,12 @@ export default function SplashScreen({
     rotate="0"
     calcMode="spline"
     keyTimes="0;1"
-    keySplines="0.42 0 0.18 1"
+    keySplines="0.22 1 0.36 1"
   >
     <mpath href="#braveStarRoute" />
   </animateMotion>
 </g>
+
 
         </svg>
 
