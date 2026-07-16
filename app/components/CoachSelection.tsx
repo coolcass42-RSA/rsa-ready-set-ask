@@ -98,9 +98,15 @@ export const COACHES: CoachProfile[] = [
 
 type CoachSelectionProps = {
   onSelect: (coach: CoachId) => void;
+  onOpenSaved: () => void;
+  savedCount: number;
 };
 
-export default function CoachSelection({ onSelect }: CoachSelectionProps) {
+export default function CoachSelection({
+  onSelect,
+  onOpenSaved,
+  savedCount,
+}: CoachSelectionProps) {
   const [selectedCoach, setSelectedCoach] = useState<CoachId | null>(null);
 
   function selectCoach(coach: CoachId) {
@@ -155,9 +161,13 @@ export default function CoachSelection({ onSelect }: CoachSelectionProps) {
         })}
       </div>
 
-      <p className="coachSelectionFooter">
-        Choose the person whose support feels right for this moment.
-      </p>
+      <div className="coachSelectionFooter">
+        <p>Choose the person whose support feels right for this moment.</p>
+        <button type="button" onClick={onOpenSaved}>
+          My Saved Questions
+          {savedCount > 0 && <span aria-label={`${savedCount} saved`}>{savedCount}</span>}
+        </button>
+      </div>
     </section>
   );
 }

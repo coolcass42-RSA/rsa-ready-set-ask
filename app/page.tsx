@@ -8,12 +8,25 @@ import CoachSelection, {
 import AskExperience, {
   type AskDestination,
   type CommunicationStyle,
+  type PreparedQuestion,
 } from "./components/AskExperience";
+import SavedQuestions from "./components/SavedQuestions";
 import WelcomeScreen from "./components/WelcomeScreen";
 import SplashScreen from "./components/SplashScreen";
 import PageEnter from "./components/PageEnter";
+import {
+  getSavedQuestions,
+  markSavedQuestionCompleted,
+  saveQuestionForLater,
+  type SavedQuestion,
+} from "./lib/savedQuestions";
 
 type Step = 4 | 6;
+
+type ActiveQuestionContext = {
+  destination: SavedQuestion["destination"];
+  communicationStyle: CommunicationStyle;
+};
 
 export default function HomePage() {
   const [coachChoice, setCoachChoice] = useState<CoachId | null>(null);
@@ -24,6 +37,12 @@ export default function HomePage() {
   const [welcomeSeen, setWelcomeSeen] = useState(false);
   const [braveLeaving, setBraveLeaving] = useState(false);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [savedQuestions, setSavedQuestions] = useState<SavedQuestion[]>([]);
+  const [showSavedQuestions, setShowSavedQuestions] = useState(false);
+  const [activeQuestionContext, setActiveQuestionContext] =
+    useState<ActiveQuestionContext | null>(null);
+  const [activeSavedQuestionId, setActiveSavedQuestionId] = useState<string | null>(null);
+  const [saveNotice, setSaveNotice] = useState<"saved" | "error" | null>(null);
 
   const coachProfile = COACHES.find((coach) => coach.id === coachChoice);
 
@@ -36,6 +55,14 @@ export default function HomePage() {
 
     return () => mediaQuery.removeEventListener("change", updateMotionPreference);
   }, []);
+
+  useEffect(() => {
+    setSavedQuestions(getSavedQuestions());
+  }, []);
+
+  function refreshSavedQuestions() {
+    setSavedQuestions(getSavedQuestions());
+  }
 
   async function playVoice(text: string) {
     if (!text.trim()) return;
@@ -65,6 +92,10 @@ export default function HomePage() {
     setAiTeacherQuestion("");
     setBraveQuestion("");
     setBraveLeaving(false);
+    setShowSavedQuestions(false);
+    setActiveQuestionContext(null);
+    setActiveSavedQuestionId(null);
+    setSaveNotice(null);
   }
 
   function restartJourney() {
@@ -72,15 +103,75 @@ export default function HomePage() {
   }
 
   function beginCoachJourney(coach: CoachId) {
+    setAiTeacherQuestion("");
+    setBraveQuestion("");
+    setActiveQuestionContext(null);
+    setActiveSavedQuestionId(null);
+    setSaveNotice(null);
+    setShowSavedQuestions(false);
     setCoachChoice(coach);
     setStep(4);
+  }
+
+  function openSavedQuestions() {
+    resetJourneyState();
+    refreshSavedQuestions();
+    setShowSavedQuestions(true);
+  }
+
+  function openSavedQuestion(question: SavedQuestion) {
+    setCoachChoice(question.selectedCoach.id);
+    setAiTeacherQuestion(question.question);
+    setBraveQuestion(question.question);
+    setActiveQuestionContext({
+      destination: question.destination,
+      communicationStyle: question.communicationStyle,
+    });
+    setActiveSavedQuestionId(question.id);
+    setSaveNotice(null);
+    setBraveLeaving(false);
+    setShowSavedQuestions(false);
+    setStep(6);
   }
 
   function finishBraveJourney() {
     if (braveLeaving) return;
 
+    if (activeSavedQuestionId) {
+      markSavedQuestionCompleted(activeSavedQuestionId);
+      refreshSavedQuestions();
+    }
+
     setBraveLeaving(true);
     window.setTimeout(restartJourney, 420);
+  }
+
+  function saveCurrentQuestion() {
+    const question = (braveQuestion || aiTeacherQuestion).trim();
+
+    if (!question || !activeQuestionContext || !coachProfile) {
+      setSaveNotice("error");
+      return;
+    }
+
+    const result = saveQuestionForLater({
+      question,
+      destination: activeQuestionContext.destination,
+      communicationStyle: activeQuestionContext.communicationStyle,
+      selectedCoach: {
+        id: coachProfile.id,
+        name: coachProfile.name,
+      },
+    });
+
+    if (!result) {
+      setSaveNotice("error");
+      return;
+    }
+
+    setActiveSavedQuestionId(result.question.id);
+    setSaveNotice("saved");
+    refreshSavedQuestions();
   }
 
   async function getTeacherQuestion(
@@ -149,10 +240,30 @@ export default function HomePage() {
   );
 }
 if (!coachChoice) {
+  if (showSavedQuestions) {
+    return (
+      <main className="card savedQuestionsPage">
+        <PageEnter key="saved-questions">
+          <SavedQuestions
+            questions={savedQuestions}
+            onBack={() => setShowSavedQuestions(false)}
+            onChanged={refreshSavedQuestions}
+            onListen={playVoice}
+            onReady={openSavedQuestion}
+          />
+        </PageEnter>
+      </main>
+    );
+  }
+
   return (
     <main className="card coachSelectionPage">
       <PageEnter key="coach-selection">
-        <CoachSelection onSelect={beginCoachJourney} />
+        <CoachSelection
+          onSelect={beginCoachJourney}
+          onOpenSaved={openSavedQuestions}
+          savedCount={savedQuestions.length}
+        />
       </PageEnter>
     </main>
   );
@@ -161,6 +272,7 @@ if (!coachChoice) {
     "teacher",
     step,
     coachChoice,
+    activeSavedQuestionId ?? "new",
   ].join("-");
 
   return (
@@ -178,8 +290,17 @@ if (!coachChoice) {
         <AskExperience
           onGenerate={getTeacherQuestion}
           onListen={playVoice}
-          onReady={(question) => {
-            setBraveQuestion(question);
+          onReady={(prepared: PreparedQuestion) => {
+            setBraveQuestion(prepared.question);
+            setActiveQuestionContext({
+              destination: {
+                id: prepared.destination.id,
+                label: prepared.destination.label,
+              },
+              communicationStyle: prepared.communicationStyle,
+            });
+            setActiveSavedQuestionId(null);
+            setSaveNotice(null);
             setStep(6);
           }}
           onRestart={restartJourney}
@@ -316,7 +437,7 @@ if (!coachChoice) {
               </aside>
             </div>
 
-            <div className="braveSequence braveSequenceAction">
+            <div className="braveActions braveSequence braveSequenceAction">
               <button
                 className="braveAction"
                 onClick={finishBraveJourney}
@@ -326,6 +447,41 @@ if (!coachChoice) {
                 <span>I’m Going to Ask</span>
                 <span className="braveActionArrow" aria-hidden="true">→</span>
               </button>
+              <button
+                className="braveSaveAction"
+                onClick={saveCurrentQuestion}
+                disabled={braveLeaving}
+                type="button"
+              >
+                <span aria-hidden="true">☆</span>
+                Save for Later
+              </button>
+
+              {saveNotice && (
+                <div
+                  className={`braveSaveNotice${
+                    saveNotice === "error" ? " braveSaveNoticeError" : ""
+                  }`}
+                  role={saveNotice === "error" ? "alert" : "status"}
+                  aria-live="polite"
+                >
+                  <p>
+                    {saveNotice === "saved"
+                      ? "Saved. Your words will be here when you’re ready."
+                      : "These words couldn’t be saved in this browser. Please try again."}
+                  </p>
+                  {saveNotice === "saved" && (
+                    <div>
+                      <button type="button" onClick={openSavedQuestions}>
+                        Open My Saved Questions
+                      </button>
+                      <button type="button" onClick={restartJourney}>
+                        Return home
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             <footer className="braveFooter braveSequence braveSequenceFooter">

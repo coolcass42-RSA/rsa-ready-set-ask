@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import QuestionPractice from "./QuestionPractice";
 
 export type CommunicationStyle =
   | "Direct"
@@ -15,6 +16,12 @@ export type AskDestination = {
   apiLabel: string;
   description: string;
   icon: "teacher" | "counselor" | "coach" | "parent" | "principal";
+};
+
+export type PreparedQuestion = {
+  question: string;
+  destination: AskDestination;
+  communicationStyle: CommunicationStyle;
 };
 
 const DESTINATIONS: AskDestination[] = [
@@ -100,7 +107,7 @@ type AskExperienceProps = {
     signal: AbortSignal
   ) => Promise<string>;
   onListen: (question: string) => void;
-  onReady: (question: string) => void;
+  onReady: (question: PreparedQuestion) => void;
   onRestart: () => void;
 };
 
@@ -490,28 +497,22 @@ export default function AskExperience({
 
           {phase === "result" && (
             <>
-              <button className="askReadyAction" type="button" onClick={() => onReady(question)}>
+              <button
+                className="askReadyAction"
+                type="button"
+                onClick={() =>
+                  onReady({
+                    question,
+                    destination,
+                    communicationStyle: style,
+                  })
+                }
+              >
                 <span>I’m Ready to Say This</span>
                 <span aria-hidden="true">→</span>
               </button>
 
-              <div className="askPracticeGrid">
-                <div className="askPracticeCard askPracticeQuiet">
-                  <span aria-hidden="true">○</span>
-                  <strong>Quiet practice</strong>
-                  <p>Read it silently or whisper it once to yourself.</p>
-                </div>
-                <button className="askPracticeCard" type="button" onClick={() => onListen(question)}>
-                  <span aria-hidden="true">◖</span>
-                  <strong>Listen first</strong>
-                  <p>Hear the words once, then make them your own.</p>
-                </button>
-                <button className="askPracticeCard" type="button" onClick={() => onListen(question)}>
-                  <span aria-hidden="true">◇</span>
-                  <strong>Practice aloud</strong>
-                  <p>Say it once before you begin the conversation.</p>
-                </button>
-              </div>
+              <QuestionPractice question={question} onListen={onListen} />
 
               <div className="askSecondaryActions">
                 <button type="button" onClick={changeStyle}>Try another style</button>

@@ -535,107 +535,156 @@ font-weight:700;
     rsaBeginIn 900ms ease 8.6s forwards;
 }
 /* =====================================
-   THE BRAVE PATH — FOUNDATION
+   RSA SIGNATURE — THE BRAVE PATH
 ===================================== */
 
-.braveSplash {
+.rsaSignatureSplash {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
   overflow: hidden;
-  background:
-    radial-gradient(
-      circle at 50% 38%,
-      rgba(120, 0, 8, 0.16),
-      transparent 42%
-    ),
-    #020202;
+  background: #000000;
   color: #ffffff;
 }
 
-.braveStage {
+.rsaSignatureStage {
   position: relative;
-  width: min(94vw, 780px);
-  height: min(92vh, 760px);
+  width: min(94vw, 800px);
+  height: min(94svh, 790px);
   display: grid;
   place-items: center;
 }
 
-.braveMark {
+.rsaSignatureMark {
   position: absolute;
-  top: 42%;
+  top: 41%;
   left: 50%;
-  width: min(76vw, 540px);
+  width: min(75vw, 540px);
   height: auto;
   overflow: visible;
   transform: translate(-50%, -50%);
 }
 
-/* Every road layer starts hidden */
-.bravePathGlow,
-.bravePathBrush,
-.bravePathCore {
-  fill: none;
+.rsaSignatureRoadBloom,
+.rsaSignatureRoadBrush,
+.rsaSignatureRoadCore,
+.rsaSignatureMoltenEdge {
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 1;
+}
+
+.rsaSignatureStarTravel {
+  offset-path: var(--rsa-brave-path);
+  offset-distance: 0%;
+  offset-rotate: 0deg;
+  transform-box: view-box;
+  animation: rsaSignatureStarTravel 4.6s cubic-bezier(0.42, 0, 0.18, 1) 1.6s forwards;
+}
+
+.rsaSignatureRoadBloom {
+  stroke-width: 58;
+  opacity: 0.24;
+}
+
+.rsaSignatureRoadBrush {
+  stroke-dasharray: 28 7 54 10;
+}
+
+.rsaSignatureRoadBrushWide {
+  stroke-width: 35;
+  opacity: 0.62;
+  transform: translate(-3px, 2px);
+}
+
+.rsaSignatureRoadBrushFine {
+  stroke-width: 23;
+  opacity: 0.7;
+  transform: translate(4px, -2px);
+}
+
+.rsaSignatureRoadCore {
+  stroke-width: 12;
+  opacity: 0.96;
+  filter:
+    drop-shadow(0 0 5px rgba(255, 32, 47, 0.5))
+    drop-shadow(0 0 11px rgba(202, 8, 34, 0.28));
+}
+
+.rsaSignatureMoltenEdge {
+  stroke-width: 16;
+  stroke-dasharray: 0.17 0.83;
   stroke-dashoffset: 1;
-}
-
-/* Wide atmospheric red bloom */
-.bravePathGlow {
-  stroke: rgba(218, 0, 24, 0.42);
-  stroke-width: 62;
-  filter: url("#braveRedGlow");
-}
-
-/* Human brush texture */
-.bravePathBrush {
-  stroke: rgba(255, 37, 48, 0.72);
-  stroke-width: 36;
-  filter: url("#braveRedGlow");
-}
-
-.braveBrushOne {
-  transform: translateX(-4px);
-  opacity: 0.72;
-}
-
-.braveBrushTwo {
-  transform: translateX(5px);
-  opacity: 0.44;
-}
-
-/* Clean finished road */
-.bravePathCore {
-  stroke: #ef1f2d;
-  stroke-width: 21;
-  filter: url("#braveRedGlow");
-}
-
-/* Gold star */
-.braveMovingStar {
   opacity: 0;
-  transform-origin: center;
+  filter: drop-shadow(0 0 8px rgba(246, 183, 43, 0.48));
+  animation:
+    rsaSignatureMoltenTravel 4.6s cubic-bezier(0.42, 0, 0.18, 1) 1.6s both,
+    rsaSignatureMoltenCool 720ms var(--rsa-ease-out) 5.68s forwards;
 }
 
-.braveStarShape {
-  transform-origin: center;
+.rsaSignatureStarLight {
+  opacity: 0;
+  animation:
+    rsaSignatureEmberAwake 800ms ease-out 800ms forwards,
+    rsaSignatureTravelLight 4.6s cubic-bezier(0.42, 0, 0.18, 1) 1.6s forwards;
 }
 
-/* Text composition */
-.braveWords {
+.rsaSignatureCometTail {
+  opacity: 0;
+  transform-origin: right center;
+  animation:
+    rsaSignatureTailIn 360ms var(--rsa-ease-out) 1.6s forwards,
+    rsaSignatureTailOut 460ms ease-in 5.74s forwards;
+}
+
+.rsaSignatureStarSettle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    rsaSignatureArrivalSettle 600ms var(--rsa-ease-out) 6.2s both,
+    rsaSignatureNorthStarHeartbeat 2s ease-in-out 6.8s infinite;
+}
+
+.rsaSignatureStarHalo {
+  opacity: 0.2;
+}
+
+.rsaSignatureStarOuter {
+  filter:
+    drop-shadow(0 0 4px rgba(255, 235, 164, 0.9))
+    drop-shadow(0 0 11px rgba(246, 183, 43, 0.62));
+}
+
+.rsaSignatureStarInner {
+  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.86));
+}
+
+.rsaSignatureArrivalRing {
+  opacity: 0;
+  stroke-width: 2.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rsaSignatureArrivalRing 700ms var(--rsa-ease-out) 6.2s both;
+}
+
+.rsaSignatureWords {
   position: relative;
-  z-index: 3;
+  z-index: 2;
   width: 100%;
-  margin-top: 280px;
+  margin-top: 300px;
   text-align: center;
   pointer-events: none;
 }
 
-.braveWords h1 {
+.rsaSignatureReveal {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(14px);
+  animation: rsaSignatureReveal 780ms var(--rsa-ease-out) forwards;
+}
+
+.rsaSignatureLogo {
   margin: 0;
   color: #ffffff;
   font-size: clamp(64px, 10vw, 104px);
@@ -643,664 +692,234 @@ font-weight:700;
   letter-spacing: 0.14em;
   line-height: 1;
   text-shadow:
-    0 0 22px rgba(255, 255, 255, 0.14),
-    0 14px 36px rgba(0, 0, 0, 0.7);
+    0 0 22px rgba(255, 255, 255, 0.12),
+    0 4px 12px rgba(0, 0, 0, 0.55);
+  animation-delay: 6.65s;
 }
 
-.braveTagline {
+.rsaSignatureTagline {
   margin: 20px 0 0;
   color: #ffffff;
   font-size: clamp(14px, 2.5vw, 22px);
-  font-weight: 600;
+  font-weight: 650;
   letter-spacing: 0.32em;
 }
 
-.braveTagline strong {
-  color: #ef1f2d;
+.rsaSignatureTagline .rsaSignatureReveal {
+  display: inline-block;
 }
 
-.bravePromise {
+.rsaSignatureReady { animation-delay: 7.4s; }
+.rsaSignatureSet { animation-delay: 7.68s; }
+.rsaSignatureAsk { animation-delay: 7.96s; }
+
+.rsaSignatureSet {
+  color: #f8c955;
+  text-shadow:
+    0 0 10px rgba(248, 201, 85, 0.36),
+    0 2px 5px #000000;
+}
+
+.rsaSignaturePromise {
   margin: 18px 0 0;
-  color: #ef1f2d;
   font-size: clamp(17px, 3vw, 24px);
   font-weight: 800;
+  animation-delay: 8.65s;
 }
 
-.braveBegin {
+.rsaSignaturePromise span {
+  color: #f8c955;
+  text-shadow: 0 0 12px rgba(248, 201, 85, 0.26);
+}
+
+.rsaSignaturePromise strong {
+  color: #ffffff;
+}
+
+.rsaSignatureBegin {
   min-width: 240px;
   margin-top: 30px;
   padding: 15px 38px;
-  border: 1px solid rgba(246, 183, 43, 0.95);
+  border: 1px solid rgba(246, 183, 43, 0.8);
   border-radius: 12px;
-  background: rgba(8, 8, 8, 0.84);
+  background: rgba(8, 8, 8, 0.9);
   box-shadow:
-    0 0 16px rgba(246, 183, 43, 0.34),
-    inset 0 0 12px rgba(246, 183, 43, 0.08);
+    0 0 16px rgba(246, 183, 43, 0.22),
+    inset 0 0 12px rgba(246, 183, 43, 0.06);
   color: #f8c955;
+  font: inherit;
   font-size: 18px;
   font-weight: 800;
   cursor: pointer;
   pointer-events: auto;
-}
-/* =====================================
-   BRAVE PATH ANIMATIONS
-===================================== */
-
-@keyframes braveDrawRoad {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes braveGlowFade {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: .55;
-  }
-}
-
-@keyframes braveRoadFinish {
-  from {
-    stroke-width: 26;
-  }
-  to {
-    stroke-width: 21;
-  }
-}
-
-@keyframes braveStarAppear {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes braveStarPulse {
-  0%,100%{
-    transform:scale(1);
-    filter:brightness(1);
-  }
-
-  50%{
-    transform:scale(1.18);
-    filter:brightness(2);
-  }
-}
-
-@keyframes braveWordsIn{
-  from{
-    opacity:0;
-    transform:translateY(20px) scale(.98);
-    filter:blur(6px);
-  }
-
-  to{
-    opacity:1;
-    transform:translateY(0) scale(1);
-    filter:blur(0);
-  }
-}
-
-@keyframes braveButtonIn{
-  from{
-    opacity:0;
-    transform:translateY(14px);
-  }
-
-  to{
-    opacity:1;
-    transform:translateY(0);
-  }
-}
-.bravePathGlow{
-  animation:
-    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards,
-    braveGlowFade 1.2s ease 6.7s forwards;
-}
-
-.bravePathBrush{
-  animation:
-    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards;
-}
-
-.bravePathCore{
-  animation:
-    braveDrawRoad 5.5s cubic-bezier(.45,0,.2,1) 1.2s forwards,
-    braveRoadFinish 1.2s ease 6.7s forwards;
-}
-
-.braveMovingStar{
-  opacity:0;
-  animation:
-    braveStarAppear .2s linear 1.15s forwards;
-}
-
-.braveStarShape{
-  animation:
-    braveStarPulse 2.6s ease-in-out infinite;
-}
-
-.braveWords{
-  opacity:0;
-  animation:
-    braveWordsIn 1.2s ease 7.0s forwards;
-}
-@keyframes braveStarPulse {
-
-0%,100%{
-transform:scale(1);
-filter:brightness(1);
-}
-
-50%{
-transform:scale(1.18);
-filter:brightness(1.7);
-}
-
-}
-
-.braveBegin{
-  opacity:0;
-  animation:
-    braveButtonIn .9s ease 7.4s forwards;
-}
-.bravePathBrush {
-  stroke-linecap: round;
-  stroke-dasharray: 0.018 0.006 0.05 0.008;
-  opacity: 0.72;
-}
-
-.braveBrushOne {
-  stroke-width: 34;
-  transform: translate(-5px, 3px);
-}
-
-.braveBrushTwo {
-  stroke-width: 24;
-  transform: translate(6px, -2px);
-  opacity: 0.46;
-}
-
-.braveStarTail {
-  opacity: 0;
-  animation:
-    braveTailAppear 500ms ease 2.2s forwards,
-    braveTailBreathe 1.4s ease-in-out 2.2s infinite;
-}
-
-@keyframes braveTailAppear {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes braveTailBreathe {
-  0%,
-  100% {
-    transform: scaleX(0.85);
-    opacity: 0.55;
-  }
-
-  50% {
-    transform: scaleX(1.15);
-    opacity: 0.95;
-  }
-}
-/* =====================================
-   BRAVE PATH — FINAL TIMING FIX
-===================================== */
-
-/* Hide the star completely until the journey begins */
-.braveMovingStar {
-  opacity: 0;
-  visibility: hidden;
-  animation: braveStarLaunchVisibility 1ms linear 2.2s forwards;
-}
-
-/* Road and star begin at the exact same moment */
-.bravePathGlow {
-  animation:
-    braveDrawRoad 6.8s cubic-bezier(0.42, 0, 0.18, 1) 2.2s forwards,
-    braveGlowFade 1.2s ease 9s forwards;
-}
-
-.bravePathBrush {
-  animation:
-    braveDrawRoad 6.8s cubic-bezier(0.42, 0, 0.18, 1) 2.2s forwards;
-}
-
-.bravePathCore {
-  animation:
-    braveDrawRoad 6.8s cubic-bezier(0.42, 0, 0.18, 1) 2.2s forwards,
-    braveRoadFinish 1.2s ease 9s forwards;
-}
-
-/* Stop older animations from fighting the text */
-.braveWords,
-.braveBegin {
-  animation: none;
-}
-
-/* Reveal the words only after the star finishes */
-.braveWords {
-  opacity: 0;
-  animation:
-    braveWordsIn 1.2s cubic-bezier(0.22, 1, 0.36, 1) 9.5s forwards;
-}
-
-.braveBegin {
-  opacity: 0;
-  animation:
-    braveButtonIn 900ms ease 10.35s forwards;
-}
-
-/* SET must contrast with the red road */
-.braveTagline strong {
-  color: #f8c955;
-  text-shadow:
-    0 0 10px rgba(248, 201, 85, 0.4),
-    0 2px 5px #000;
-}
-
-@keyframes braveStarLaunchVisibility {
-  to {
-    opacity: 1;
-    visibility: visible;
-  }
-}
-/* Stabilize the Brave Path star */
-
-.braveMovingStar {
-  opacity: 1;
-  visibility: visible;
-  animation: none;
-}
-
-.braveStarShape {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: braveStarGlowOnly 2.6s ease-in-out infinite;
-}
-
-@keyframes braveStarGlowOnly {
-  0%,
-  100% {
-    filter: brightness(1);
-    opacity: 0.92;
-  }
-
-  50% {
-    filter: brightness(1.65);
-    opacity: 1;
-  }
-}
-/* SVG now controls road drawing — disable competing CSS animations */
-.bravePathGlow,
-.bravePathBrush,
-.bravePathCore {
-  animation: none !important;
-}
-/* Molten Brave Path: gold becomes RSA red */
-
-.bravePathGlow {
-  stroke: url("#bravePathGradient");
-  stroke-width: 54;
-  opacity: 0.46;
-}
-
-.bravePathBrush {
-  stroke: url("#bravePathGradient");
-}
-
-.braveBrushOne {
-  stroke-width: 30;
-  opacity: 0.78;
-}
-
-.braveBrushTwo {
-  stroke-width: 19;
-  opacity: 0.55;
-}
-
-.bravePathCore {
-  stroke: url("#bravePathGradient");
-  stroke-width: 12;
-  opacity: 0.96;
-}
-/* Final star visibility and SVG gradient fix */
-
-.bravePromise {
-  color: inherit;
-}
-
-.bravePromiseGold {
-  color: #f8c955;
-  text-shadow: 0 0 12px rgba(248, 201, 85, 0.32);
-}
-
-.bravePromiseWhite {
-  color: #ffffff;
-}
-/* The SVG mask alone controls the paint reveal */
-
-.bravePathGlow,
-.bravePathBrush,
-.bravePathCore {
-  stroke-dasharray: none !important;
-  stroke-dashoffset: 0 !important;
-  animation: none !important;
-}
-/* =====================================
-   RSA FINAL CINEMATIC REVEALS
-===================================== */
-
-.braveWords {
-  opacity: 1;
-  animation: none !important;
-}
-
-.braveRevealItem {
-  opacity: 0;
-  filter: blur(8px);
-  transform: translateY(18px) scale(0.985);
-  animation: braveCinematicReveal 1.2s
-    cubic-bezier(0.22, 1, 0.36, 1)
-    forwards;
-}
-
-.braveTagline .braveRevealItem {
-  display: inline-block;
-}
-
-.braveBegin.braveRevealItem {
-  animation-duration: 1.1s;
-}
-
-@keyframes braveCinematicReveal {
-  from {
-    opacity: 0;
-    filter: blur(8px);
-    transform: translateY(18px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0) scale(1);
-  }
-}
-.braveTagline strong {
-  animation:
-    braveCinematicReveal 900ms
-      cubic-bezier(0.22, 1, 0.36, 1)
-      forwards,
-    braveSetGlow 900ms ease-out forwards;
-}
-
-.braveBegin.braveRevealItem {
-  animation:
-    braveCinematicReveal 1.1s
-      cubic-bezier(0.22, 1, 0.36, 1)
-      forwards,
-    braveBeginBreathe 2.8s ease-in-out 13.6s infinite;
-}
-
-@keyframes braveSetGlow {
-  0% {
-    text-shadow: none;
-  }
-
-  45% {
-    text-shadow:
-      0 0 12px rgba(248, 201, 85, 0.7),
-      0 0 24px rgba(248, 201, 85, 0.35);
-  }
-
-  100% {
-    text-shadow:
-      0 0 8px rgba(248, 201, 85, 0.22);
-  }
-}
-
-@keyframes braveBeginBreathe {
-  0%,
-  100% {
-    box-shadow:
-      0 0 16px rgba(246, 183, 43, 0.34),
-      inset 0 0 12px rgba(246, 183, 43, 0.08);
-  }
-
-  50% {
-    box-shadow:
-      0 0 26px rgba(246, 183, 43, 0.5),
-      inset 0 0 16px rgba(246, 183, 43, 0.12);
-  }
-}
-/* =====================================
-   RSA STAR — FINAL POLISH
-===================================== */
-
-.braveStarShape {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: none !important;
-}
-
-.braveStarOuter {
-  filter:
-    drop-shadow(0 0 4px rgba(255, 226, 135, 0.95))
-    drop-shadow(0 0 10px rgba(246, 183, 43, 0.68));
-  animation: braveStarOuterGlow 1.8s ease-in-out infinite;
-}
-
-.braveStarInner {
-  filter:
-    drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
-    drop-shadow(0 0 7px rgba(255, 224, 126, 0.88));
-  animation: braveStarInnerShimmer 1.35s ease-in-out infinite;
-}
-
-.braveStarHalo {
-  transform-box: fill-box;
-  transform-origin: center;
-  pointer-events: none;
-  animation: braveStarHaloBreathe 2.2s ease-in-out infinite;
-}
-
-@keyframes braveStarOuterGlow {
-  0%,
-  100% {
-    opacity: 0.9;
-    filter:
-      drop-shadow(0 0 4px rgba(255, 226, 135, 0.85))
-      drop-shadow(0 0 9px rgba(246, 183, 43, 0.56));
-  }
-
-  50% {
-    opacity: 1;
-    filter:
-      drop-shadow(0 0 6px rgba(255, 238, 171, 1))
-      drop-shadow(0 0 14px rgba(246, 183, 43, 0.82));
-  }
-}
-
-@keyframes braveStarInnerShimmer {
-  0%,
-  100% {
-    opacity: 0.88;
-  }
-
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes braveStarHaloBreathe {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-
-  50% {
-    opacity: 0.48;
-  }
-}
-.braveCometTail {
-  opacity: 0.72;
-  filter:
-    blur(0.8px)
-    drop-shadow(0 0 7px rgba(246, 183, 43, 0.48));
-  transform-origin: right center;
-  animation: braveTailBreathe 1.7s ease-in-out infinite;
-}
-
-@keyframes braveTailBreathe {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-
-  50% {
-    opacity: 0.88;
-  }
-}
-.bravePathCore {
-  filter:
-    drop-shadow(0 0 5px rgba(255, 32, 47, 0.62))
-    drop-shadow(0 0 12px rgba(215, 7, 36, 0.38));
-}
-
-.bravePathBrush {
-  filter:
-    drop-shadow(0 0 7px rgba(255, 32, 47, 0.34));
-}
-.braveArrivalPulse {
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: braveArrivalPulse 900ms ease-out 8.92s forwards;
-}
-
-@keyframes braveArrivalPulse {
-  0% {
-    opacity: 0;
-    transform: scale(0.45);
-  }
-
-  30% {
-    opacity: 0.95;
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(1.8);
-  }
-}
-
-/* One authored light performance follows the SVG paint reveal. */
-.braveSplash .braveStarOuter {
-  animation: braveOpeningStarLight var(--brave-star-duration) var(--rsa-ease-out)
-    var(--brave-star-start) both;
-}
-
-.braveSplash .braveStarInner {
-  animation: braveOpeningCoreLight var(--brave-star-duration) var(--rsa-ease-out)
-    var(--brave-star-start) both;
-}
-
-.braveSplash .braveStarHalo {
-  animation: braveOpeningHalo var(--brave-star-duration) var(--rsa-ease-out)
-    var(--brave-star-start) both;
-}
-
-.braveSplash .braveCometTail {
-  animation: braveOpeningTail var(--brave-star-duration) var(--rsa-ease-out)
-    var(--brave-star-start) both;
-}
-
-.braveSplash .braveArrivalPulse {
-  animation: braveArrivalPulse 760ms var(--rsa-ease-out) var(--brave-star-end) both;
-}
-
-.braveSplash .braveRevealItem,
-.braveSplash .braveTagline strong,
-.braveSplash .braveBegin.braveRevealItem {
-  animation: braveCinematicReveal var(--rsa-motion-page) var(--rsa-ease-out) forwards;
-}
-
-.braveSplash .braveBegin {
+  animation-delay: 9.35s;
   transition:
-    transform var(--rsa-motion-fast) var(--rsa-ease-out),
     border-color var(--rsa-motion-fast) var(--rsa-ease-out),
-    box-shadow var(--rsa-motion-fast) var(--rsa-ease-out);
+    box-shadow var(--rsa-motion-fast) var(--rsa-ease-out),
+    background-color var(--rsa-motion-fast) var(--rsa-ease-out);
 }
 
-.braveSplash .braveBegin:hover {
-  transform: translateY(-2px);
+.rsaSignatureBegin:hover {
   border-color: #ffd76a;
+  background: rgba(15, 13, 8, 0.94);
   box-shadow:
-    0 10px 28px rgba(0, 0, 0, 0.38),
-    0 0 20px rgba(246, 183, 43, 0.26),
+    0 0 20px rgba(246, 183, 43, 0.3),
     inset 0 0 12px rgba(246, 183, 43, 0.08);
 }
 
-.braveSplash .braveBegin:active {
-  transform: translateY(1px);
+.rsaSignatureBegin:focus-visible {
+  outline: 3px solid rgba(248, 201, 85, 0.75);
+  outline-offset: 4px;
 }
 
-@keyframes braveOpeningStarLight {
+@keyframes rsaSignatureMoltenTravel {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  8% { opacity: 0.9; }
+  72% { opacity: 0.76; }
+  100% { opacity: 0.32; stroke-dashoffset: 0; }
+}
+
+@keyframes rsaSignatureStarTravel {
+  to { offset-distance: 100%; }
+}
+
+@keyframes rsaSignatureMoltenCool {
+  to { opacity: 0; }
+}
+
+@keyframes rsaSignatureEmberAwake {
   0% {
-    opacity: 0.65;
-    filter:
-      brightness(0.78)
-      drop-shadow(0 0 3px rgba(255, 226, 135, 0.52))
-      drop-shadow(0 0 7px rgba(246, 183, 43, 0.32));
+    opacity: 0;
+    filter: brightness(0.56);
   }
-
-  50% {
-    opacity: 1;
-    filter:
-      brightness(1.34)
-      drop-shadow(0 0 7px rgba(255, 238, 171, 1))
-      drop-shadow(0 0 16px rgba(246, 183, 43, 0.82));
-  }
-
   100% {
-    opacity: 0.92;
-    filter:
-      brightness(1)
-      drop-shadow(0 0 4px rgba(255, 226, 135, 0.8))
-      drop-shadow(0 0 9px rgba(246, 183, 43, 0.52));
+    opacity: 0.64;
+    filter: brightness(0.82);
   }
 }
 
-@keyframes braveOpeningCoreLight {
-  0% { opacity: 0.72; }
-  50% { opacity: 1; }
-  100% { opacity: 0.9; }
+@keyframes rsaSignatureTravelLight {
+  0% {
+    opacity: 0.68;
+    filter: brightness(0.86);
+  }
+  52% {
+    opacity: 1;
+    filter: brightness(1.28);
+  }
+  100% {
+    opacity: 0.94;
+    filter: brightness(1);
+  }
 }
 
-@keyframes braveOpeningHalo {
-  0% { opacity: 0.1; }
-  50% { opacity: 0.5; }
-  100% { opacity: 0.18; }
+@keyframes rsaSignatureTailIn {
+  from { opacity: 0; }
+  to { opacity: 0.7; }
 }
 
-@keyframes braveOpeningTail {
-  0% { opacity: 0.18; }
-  48% { opacity: 0.78; }
-  100% { opacity: 0.28; }
+@keyframes rsaSignatureTailOut {
+  to { opacity: 0; }
+}
+
+@keyframes rsaSignatureArrivalSettle {
+  0% { transform: scale(1); }
+  42% { transform: scale(0.98); }
+  100% { transform: scale(1); }
+}
+
+@keyframes rsaSignatureNorthStarHeartbeat {
+  0%, 100% {
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  48% {
+    transform: scale(1.05);
+    filter: brightness(1.12)
+      drop-shadow(0 0 5px rgba(246, 183, 43, 0.28));
+  }
+}
+
+@keyframes rsaSignatureArrivalRing {
+  0% { opacity: 0; transform: scale(0.58); }
+  28% { opacity: 0.72; }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+@keyframes rsaSignatureReveal {
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .rsaSignatureStage {
+    width: 100vw;
+    height: 100svh;
+  }
+
+  .rsaSignatureMark {
+    top: 38%;
+    width: min(91vw, 500px);
+  }
+
+  .rsaSignatureWords {
+    margin-top: min(47vh, 350px);
+    padding: 0 18px;
+  }
+
+  .rsaSignatureLogo {
+    font-size: clamp(58px, 20vw, 82px);
+  }
+
+  .rsaSignatureTagline {
+    font-size: clamp(12px, 4vw, 17px);
+    letter-spacing: 0.22em;
+  }
+
+  .rsaSignaturePromise {
+    font-size: 18px;
+  }
+
+  .rsaSignatureBegin {
+    width: min(78vw, 280px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsaSignaturePathPaint {
+    mask: none;
+  }
+
+  .rsaSignatureStarTravel {
+    offset-distance: 100%;
+    animation: none;
+  }
+
+  .rsaSignatureRevealMotion {
+    display: none;
+  }
+
+  .rsaSignatureMoltenEdge,
+  .rsaSignatureCometTail,
+  .rsaSignatureArrivalRing {
+    display: none;
+  }
+
+  .rsaSignatureStarLight,
+  .rsaSignatureStarSettle,
+  .rsaSignatureReveal {
+    animation: none;
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .rsaSignatureBegin {
+    transition: none;
+  }
 }
 /* =====================================
    RSA READY — FEELINGS SCREEN
@@ -2706,7 +2325,7 @@ button.askPracticeCard {
   align-items: center;
   justify-content: center;
   gap: 28px;
-  margin-top: clamp(24px, 3vw, 38px);
+  margin-top: 0;
   padding: 17px 28px;
   border: 1px solid #000000;
   border-radius: 17px;
@@ -2724,6 +2343,103 @@ button.askPracticeCard {
     transform var(--rsa-motion-fast) var(--rsa-ease-out),
     border-color var(--rsa-motion-fast) var(--rsa-ease-out),
     box-shadow var(--rsa-motion-fast) var(--rsa-ease-out);
+}
+
+.braveActions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(24px, 3vw, 38px);
+}
+
+.braveSaveAction {
+  min-height: 66px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 24px;
+  border: 1px solid rgba(17, 16, 14, 0.16);
+  border-radius: 17px;
+  background: rgba(255, 255, 255, 0.52);
+  color: rgba(17, 16, 14, 0.72);
+  font: inherit;
+  font-weight: 740;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform var(--rsa-motion-fast) var(--rsa-ease-out),
+    border-color var(--rsa-motion-fast) var(--rsa-ease-out),
+    background var(--rsa-motion-fast) var(--rsa-ease-out),
+    color var(--rsa-motion-fast) var(--rsa-ease-out),
+    box-shadow var(--rsa-motion-fast) var(--rsa-ease-out);
+}
+
+.braveSaveAction span {
+  color: #a9790f;
+  font-size: 1.25rem;
+}
+
+.braveSaveAction:hover {
+  transform: translateY(-2px);
+  border-color: rgba(155, 106, 10, 0.34);
+  background: #fffefa;
+  color: #11100e;
+  box-shadow: 0 12px 26px rgba(40, 32, 16, 0.1);
+}
+
+.braveSaveAction:focus-visible {
+  outline: 3px solid rgba(214, 164, 37, 0.62);
+  outline-offset: 4px;
+}
+
+.braveSaveAction:disabled {
+  cursor: default;
+}
+
+.braveSaveNotice {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 15px 18px;
+  border: 1px solid rgba(155, 106, 10, 0.2);
+  border-radius: 15px;
+  background: rgba(214, 164, 37, 0.075);
+  color: #282116;
+  animation: braveSequenceIn 560ms var(--rsa-ease-out) both;
+}
+
+.braveSaveNotice p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+}
+
+.braveSaveNotice > div {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+
+.braveSaveNotice button {
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgba(155, 106, 10, 0.3);
+  background: transparent;
+  color: #805a08;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.braveSaveNoticeError {
+  border-color: rgba(156, 45, 38, 0.22);
+  background: rgba(156, 45, 38, 0.06);
+  color: #6d2823;
 }
 
 .braveAction:hover {
@@ -2939,8 +2655,11 @@ button.askPracticeCard {
 
   .braveAction {
     min-height: 58px;
-    margin-top: 18px;
   }
+
+  .braveActions { margin-top: 18px; }
+
+  .braveSaveAction { min-height: 58px; }
 
   .braveFooter {
     padding-top: 16px;
@@ -3027,6 +2746,23 @@ button.askPracticeCard {
     min-height: 60px;
     border-radius: 15px;
   }
+
+  .braveActions {
+    grid-template-columns: 1fr;
+  }
+
+  .braveSaveAction {
+    min-height: 56px;
+    border-radius: 15px;
+  }
+
+  .braveSaveNotice {
+    display: grid;
+  }
+
+  .braveSaveNotice > div {
+    flex-wrap: wrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3038,22 +2774,6 @@ button.askPracticeCard {
     filter: none;
   }
 
-  .braveSplash .bravePaintedPath {
-    mask: none;
-  }
-
-  .braveSplash .braveMovingStar,
-  .braveSplash .braveArrivalPulse {
-    display: none;
-  }
-
-  .braveSplash .braveRevealItem,
-  .braveSplash .braveTagline strong,
-  .braveSplash .braveBegin.braveRevealItem {
-    animation-delay: 0ms !important;
-    animation-duration: 1ms !important;
-  }
-
   .braveContent,
   .braveSequence {
     animation: none;
@@ -3063,6 +2783,7 @@ button.askPracticeCard {
   }
 
   .braveAction,
+  .braveSaveAction,
   .braveActionArrow,
   .braveQuestionCard {
     transition: none;
@@ -3070,7 +2791,8 @@ button.askPracticeCard {
 
   .braveQuestionCard:hover,
   .braveAction:hover,
-  .braveAction:active {
+  .braveAction:active,
+  .braveSaveAction:hover {
     transform: none;
   }
 
@@ -3151,6 +2873,357 @@ button.askPracticeCard {
   .askStyleCardSelected,
   .askPracticeCard:is(button):hover,
   .askReadyAction:hover {
+    transform: none;
+  }
+}
+
+/* =====================================
+   RSA — MY SAVED QUESTIONS
+===================================== */
+
+.savedQuestionsPage {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(214, 164, 37, 0.09), transparent 34%),
+    #050505;
+  box-shadow: none;
+}
+
+.savedQuestionsPage > .pageEnter {
+  min-height: 100svh;
+  padding: clamp(18px, 4vw, 52px);
+}
+
+.savedQuestions {
+  width: min(100%, 1120px);
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 62px);
+  border: 1px solid rgba(214, 164, 37, 0.14);
+  border-radius: clamp(26px, 4vw, 42px);
+  background:
+    radial-gradient(circle at 92% 0%, rgba(214, 164, 37, 0.075), transparent 29%),
+    #fdfcf9;
+  color: #101010;
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.savedBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(16, 16, 16, 0.54);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 740;
+  cursor: pointer;
+}
+
+.savedBack:hover { color: #8a630d; }
+
+.savedQuestionsHeader {
+  max-width: 790px;
+  margin-top: clamp(34px, 5vw, 60px);
+}
+
+.savedQuestionsHeader > p {
+  margin: 0 0 17px;
+  color: #9b7417;
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.22em;
+}
+
+.savedQuestionsHeader h1 {
+  margin: 0;
+  font-size: clamp(2.8rem, 6vw, 5.4rem);
+  font-weight: 880;
+  line-height: 0.96;
+  letter-spacing: -0.06em;
+}
+
+.savedQuestionsHeader > span {
+  display: block;
+  max-width: 650px;
+  margin-top: 22px;
+  color: rgba(16, 16, 16, 0.58);
+  font-size: clamp(1rem, 1.7vw, 1.14rem);
+  line-height: 1.6;
+}
+
+.savedQuestionList {
+  display: grid;
+  gap: 18px;
+  margin-top: clamp(34px, 5vw, 54px);
+}
+
+.savedQuestionCard {
+  padding: clamp(24px, 3.5vw, 38px);
+  border: 1px solid rgba(18, 16, 12, 0.1);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 18px 44px rgba(40, 32, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  transition:
+    transform var(--rsa-motion-fast) var(--rsa-ease-out),
+    border-color var(--rsa-motion-fast) var(--rsa-ease-out),
+    box-shadow var(--rsa-motion-fast) var(--rsa-ease-out);
+}
+
+.savedQuestionCard:hover {
+  transform: translateY(-2px);
+  border-color: rgba(155, 106, 10, 0.24);
+  box-shadow: 0 22px 50px rgba(40, 32, 16, 0.11);
+}
+
+.savedQuestionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: #936b10;
+  font-size: 0.75rem;
+  font-weight: 790;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.savedQuestionCard h2 {
+  margin: 20px 0 0;
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  letter-spacing: -0.035em;
+}
+
+.savedQuestionCard blockquote {
+  margin: 22px 0 0;
+  color: #11100e;
+  font-size: clamp(1.25rem, 2.4vw, 1.8rem);
+  font-weight: 650;
+  line-height: 1.45;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.savedCoachLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 0;
+  color: rgba(16, 16, 16, 0.5);
+  font-size: 0.84rem;
+}
+
+.savedCoachLine span {
+  padding-left: 12px;
+  border-left: 1px solid rgba(16, 16, 16, 0.16);
+  color: #8a630d;
+}
+
+.savedCardActions,
+.savedEditActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.savedCardActions button,
+.savedEditActions button,
+.savedEmpty button,
+.savedConfirm button {
+  min-height: 44px;
+  padding: 10px 17px;
+  border: 1px solid rgba(16, 16, 16, 0.13);
+  border-radius: 12px;
+  background: #ffffff;
+  color: #171511;
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 740;
+  cursor: pointer;
+  transition:
+    transform var(--rsa-motion-fast) var(--rsa-ease-out),
+    border-color var(--rsa-motion-fast) var(--rsa-ease-out),
+    box-shadow var(--rsa-motion-fast) var(--rsa-ease-out);
+}
+
+.savedCardActions button:hover,
+.savedEditActions button:hover,
+.savedEmpty button:hover {
+  transform: translateY(-2px);
+  border-color: rgba(155, 106, 10, 0.35);
+  box-shadow: 0 10px 22px rgba(40, 32, 16, 0.09);
+}
+
+.savedCardActions .savedButtonPrimary,
+.savedEditActions .savedButtonPrimary {
+  border-color: #050505;
+  background: #050505;
+  color: #ffffff;
+}
+
+.savedCardActions .savedButtonPrimary {
+  margin-left: auto;
+}
+
+.savedCardActions .savedDelete {
+  border-color: transparent;
+  background: transparent;
+  color: rgba(105, 36, 31, 0.7);
+}
+
+.savedPractice {
+  margin-top: 28px;
+  padding-top: 26px;
+  border-top: 1px solid rgba(16, 16, 16, 0.1);
+  animation: braveSequenceIn 560ms var(--rsa-ease-out) both;
+}
+
+.savedPractice > p {
+  margin: 0 0 18px;
+  color: rgba(16, 16, 16, 0.55);
+  line-height: 1.5;
+}
+
+.savedPractice .askPracticeGrid {
+  margin-top: 0;
+}
+
+.savedPractice .askPracticeCard {
+  color: #11100e;
+}
+
+.savedPractice .askPracticeCard p {
+  color: rgba(16, 16, 16, 0.56);
+}
+
+.savedEdit {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.savedEdit label {
+  display: grid;
+  gap: 9px;
+  color: rgba(16, 16, 16, 0.68);
+  font-size: 0.82rem;
+  font-weight: 760;
+}
+
+.savedEdit input,
+.savedEdit textarea {
+  width: 100%;
+  padding: 15px 17px;
+  border: 1px solid rgba(16, 16, 16, 0.14);
+  border-radius: 13px;
+  background: #fffefa;
+  color: #11100e;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.savedEdit input:focus,
+.savedEdit textarea:focus {
+  outline: 3px solid rgba(214, 164, 37, 0.3);
+  border-color: #b98b1c;
+}
+
+.savedEmpty {
+  margin-top: 44px;
+  padding: clamp(34px, 5vw, 58px);
+  border: 1px solid rgba(16, 16, 16, 0.1);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+.savedEmpty > span {
+  color: #b3861c;
+  font-size: 2rem;
+}
+
+.savedEmpty h2 { margin: 15px 0 0; }
+.savedEmpty p { margin: 10px 0 22px; color: rgba(16, 16, 16, 0.55); }
+
+.savedConfirmBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.64);
+  backdrop-filter: blur(7px);
+}
+
+.savedConfirm {
+  width: min(100%, 480px);
+  padding: 32px;
+  border: 1px solid rgba(214, 164, 37, 0.2);
+  border-radius: 24px;
+  background: #fdfcf9;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+  animation: braveSequenceIn 480ms var(--rsa-ease-out) both;
+}
+
+.savedConfirm > p {
+  margin: 0;
+  color: #946c10;
+  font-size: 0.69rem;
+  font-weight: 850;
+  letter-spacing: 0.18em;
+}
+
+.savedConfirm h2 { margin: 15px 0 0; font-size: 1.8rem; letter-spacing: -0.04em; }
+.savedConfirm > span { display: block; margin-top: 12px; color: rgba(16, 16, 16, 0.58); line-height: 1.55; }
+.savedConfirm > div { display: flex; gap: 10px; margin-top: 26px; }
+.savedConfirm .savedDeleteConfirm { border-color: #742d28; background: #742d28; color: #ffffff; }
+
+@media (max-width: 680px) {
+  .savedQuestionsPage > .pageEnter { padding: 10px; }
+  .savedQuestions { padding: 28px 20px; border-radius: 25px; }
+  .savedQuestionsHeader { margin-top: 38px; }
+  .savedQuestionsHeader h1 { font-size: clamp(2.65rem, 13vw, 4rem); }
+  .savedQuestionCard { padding: 24px 20px; border-radius: 21px; }
+  .savedQuestionCard blockquote { font-size: 1.22rem; }
+  .savedCardActions { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .savedCardActions .savedButtonPrimary { grid-column: 1 / -1; grid-row: 1; margin-left: 0; }
+  .savedCardActions button { width: 100%; }
+  .savedCardActions .savedDelete { grid-column: 1 / -1; }
+  .savedPractice .askPracticeGrid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .savedQuestionCard,
+  .savedCardActions button,
+  .savedEditActions button,
+  .savedEmpty button,
+  .savedBack {
+    animation: none;
+    transition: none;
+  }
+
+  .savedQuestionCard:hover,
+  .savedCardActions button:hover,
+  .savedEditActions button:hover,
+  .savedEmpty button:hover {
     transform: none;
   }
 }
@@ -3356,10 +3429,47 @@ button.askPracticeCard {
 }
 
 .coachSelectionFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
   margin: 28px 0 0;
   color: rgba(16, 16, 16, 0.42);
   font-size: 0.82rem;
   text-align: center;
+}
+
+.coachSelectionFooter p { margin: 0; }
+
+.coachSelectionFooter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(155, 106, 10, 0.2);
+  border-radius: 999px;
+  background: rgba(214, 164, 37, 0.06);
+  color: #8a630d;
+  font: inherit;
+  font-weight: 760;
+  cursor: pointer;
+}
+
+.coachSelectionFooter button:hover {
+  border-color: rgba(155, 106, 10, 0.38);
+  background: rgba(214, 164, 37, 0.1);
+}
+
+.coachSelectionFooter button span {
+  min-width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #a9790f;
+  color: #ffffff;
+  font-size: 0.69rem;
 }
 
 @keyframes coachCardIn {
