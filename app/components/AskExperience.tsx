@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import QuestionPractice from "./QuestionPractice";
 import type { CoachProfile } from "../lib/coaches";
 
@@ -114,6 +114,7 @@ type AskPhase =
 
 type ConversationStatus =
   | "idle"
+  | "settling"
   | "thinking"
   | "typing"
   | "generating"
@@ -256,11 +257,65 @@ export default function AskExperience({
   const [question, setQuestion] = useState("");
   const [typedQuestion, setTypedQuestion] = useState("");
   const root = useRef<HTMLElement>(null);
+  const latestStudentMessage = useRef<HTMLDivElement>(null);
+  const thinkingIndicator = useRef<HTMLDivElement>(null);
+  const currentCoachMessage = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
   const mounted = useRef(true);
   const activeRequest = useRef<AbortController | null>(null);
+  const scrollAnimation = useRef<number | null>(null);
   const coachSequence = useRef(0);
   const completedCoachSequence = useRef(0);
+  const centeredCoachSequence = useRef(0);
+
+  const centerConversationMessage = useCallback((message: HTMLElement | null) => {
+    const shell = root.current?.closest<HTMLElement>(".askPageShell");
+    if (!shell || !message) return;
+    const scrollShell = shell;
+
+    if (scrollAnimation.current !== null) {
+      window.cancelAnimationFrame(scrollAnimation.current);
+      scrollAnimation.current = null;
+    }
+
+    const shellRect = scrollShell.getBoundingClientRect();
+    const messageRect = message.getBoundingClientRect();
+    const start = scrollShell.scrollTop;
+    const desired =
+      start +
+      messageRect.top -
+      shellRect.top -
+      (scrollShell.clientHeight - messageRect.height) / 2;
+    const end = Math.max(
+      0,
+      Math.min(desired, scrollShell.scrollHeight - scrollShell.clientHeight)
+    );
+
+    if (
+      Math.abs(end - start) < 1 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      scrollShell.scrollTop = end;
+      return;
+    }
+
+    const duration = 300;
+    const startedAt = window.performance.now();
+
+    function animate(now: number) {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 4);
+      scrollShell.scrollTop = start + (end - start) * eased;
+
+      if (progress < 1) {
+        scrollAnimation.current = window.requestAnimationFrame(animate);
+      } else {
+        scrollAnimation.current = null;
+      }
+    }
+
+    scrollAnimation.current = window.requestAnimationFrame(animate);
+  }, []);
 
   useEffect(() => {
     mounted.current = true;
@@ -269,6 +324,9 @@ export default function AskExperience({
       mounted.current = false;
       activeRequest.current?.abort();
       timers.current.forEach(window.clearTimeout);
+      if (scrollAnimation.current !== null) {
+        window.cancelAnimationFrame(scrollAnimation.current);
+      }
     };
   }, []);
 
@@ -276,6 +334,83 @@ export default function AskExperience({
     const shell = root.current?.closest(".askPageShell");
     if (shell) shell.scrollTop = 0;
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "coach" || conversationAnswers.length === 0) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      centerConversationMessage(latestStudentMessage.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [centerConversationMessage, conversationAnswers.length, phase]);
+
+  useEffect(() => {
+    if (phase !== "coach" || conversationStatus !== "thinking") return;
+
+    const frame = window.requestAnimationFrame(() => {
+      centerConversationMessage(thinkingIndicator.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [centerConversationMessage, conversationStatus, phase]);
+
+  useEffect(() => {
+    if (
+      phase !== "coach" ||
+      conversationStatus !== "typing" ||
+      !typedCoachMessage ||
+      !pendingCoachTurn ||
+      centeredCoachSequence.current >= pendingCoachTurn.sequence
+    ) return;
+
+    centeredCoachSequence.current = pendingCoachTurn.sequence;
+    const frame = window.requestAnimationFrame(() => {
+      centerConversationMessage(currentCoachMessage.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [
+    centerConversationMessage,
+    conversationStatus,
+    pendingCoachTurn,
+    phase,
+    typedCoachMessage,
+  ]);
+
+  useEffect(() => {
+    if (
+      phase !== "coach" ||
+      (conversationStatus !== "idle" && conversationStatus !== "generating") ||
+      !typedCoachMessage
+    ) return;
+
+    const frame = window.requestAnimationFrame(() => {
+      centerConversationMessage(currentCoachMessage.current);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [centerConversationMessage, conversationStatus, phase, typedCoachMessage]);
+
+  useEffect(() => {
+    if (phase !== "coach") return;
+
+    function recenterAfterResize() {
+      window.requestAnimationFrame(() => {
+        if (conversationStatus === "thinking") {
+          centerConversationMessage(thinkingIndicator.current);
+        } else if (typedCoachMessage) {
+          centerConversationMessage(currentCoachMessage.current);
+        } else {
+          centerConversationMessage(latestStudentMessage.current);
+        }
+      });
+    }
+
+    window.addEventListener("resize", recenterAfterResize);
+    return () => window.removeEventListener("resize", recenterAfterResize);
+  }, [
+    centerConversationMessage,
+    conversationStatus,
+    phase,
+    typedCoachMessage,
+  ]);
 
   useEffect(() => {
     if (phase !== "greeting") return;
@@ -442,23 +577,41 @@ export default function AskExperience({
   async function requestCoachTurn(
     activeDestination: AskDestination,
     activeStyle: CommunicationStyle,
-    conversation: CoachConversationAnswer[]
+    conversation: CoachConversationAnswer[],
+    options: { followsStudentMessage?: boolean } = {}
   ) {
     if (activeRequest.current) return;
 
     const controller = new AbortController();
     activeRequest.current = controller;
-    setConversationStatus("thinking");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const followsStudentMessage = Boolean(options.followsStudentMessage);
+    const thinkingDelay = reducedMotion ? 0 : followsStudentMessage ? 340 : 0;
+    const minimumListeningTime = reducedMotion ? 0 : followsStudentMessage ? 1500 : 900;
+
+    setConversationStatus(followsStudentMessage ? "settling" : "thinking");
     setConversationError("");
     setErrorStage(null);
 
+    const thinkingTimer = window.setTimeout(() => {
+      if (mounted.current && !controller.signal.aborted) {
+        setConversationStatus("thinking");
+      }
+    }, thinkingDelay);
+    timers.current.push(thinkingTimer);
+
     try {
-      const reply = await onCoachTurn(
-        activeDestination,
-        activeStyle,
-        conversation,
-        controller.signal
-      );
+      const [reply] = await Promise.all([
+        onCoachTurn(
+          activeDestination,
+          activeStyle,
+          conversation,
+          controller.signal
+        ),
+        new Promise<void>((resolve) => {
+          window.setTimeout(resolve, minimumListeningTime);
+        }),
+      ]);
 
       if (!mounted.current || controller.signal.aborted) return;
 
@@ -495,7 +648,10 @@ export default function AskExperience({
     setConversationAnswers(nextConversation);
     setStudentDraft("");
     setCurrentPrompt("");
-    void requestCoachTurn(destination, style, nextConversation);
+    setConversationStatus("settling");
+    void requestCoachTurn(destination, style, nextConversation, {
+      followsStudentMessage: true,
+    });
   }
 
   async function generateFinalMessage(conversation: CoachConversationAnswer[]) {
@@ -565,6 +721,7 @@ export default function AskExperience({
     setErrorStage(null);
     setQuestion("");
     setTypedQuestion("");
+    centeredCoachSequence.current = 0;
   }
 
   function changeDestination() {
@@ -706,7 +863,14 @@ export default function AskExperience({
             {conversationAnswers.map((turn, index) => (
               <div className="askConversationExchange" key={`${turn.prompt}-${index}`}>
                 <p className="askTranscriptCoach">{turn.prompt}</p>
-                <div className="askTranscriptStudent">
+                <div
+                  ref={
+                    index === conversationAnswers.length - 1
+                      ? latestStudentMessage
+                      : undefined
+                  }
+                  className="askTranscriptStudent"
+                >
                   <span>You</span>
                   <p>{turn.answer}</p>
                 </div>
@@ -714,7 +878,12 @@ export default function AskExperience({
             ))}
 
             {conversationStatus === "thinking" && (
-              <div className="askCoachThinking" role="status" aria-live="polite">
+              <div
+                ref={thinkingIndicator}
+                className="askCoachThinking"
+                role="status"
+                aria-live="polite"
+              >
                 <span>{coach.thinkingLabel}</span>
                 <i aria-hidden="true" />
                 <i aria-hidden="true" />
@@ -726,7 +895,11 @@ export default function AskExperience({
               conversationStatus === "idle" ||
               conversationStatus === "generating") &&
               typedCoachMessage && (
-                <div className="askCurrentCoachMessage" aria-live="polite">
+                <div
+                  ref={currentCoachMessage}
+                  className="askCurrentCoachMessage"
+                  aria-live="polite"
+                >
                   <p>
                     {typedCoachMessage}
                     {conversationStatus === "typing" && (
@@ -777,6 +950,7 @@ export default function AskExperience({
           )}
 
           {conversationStatus !== "thinking" &&
+            conversationStatus !== "settling" &&
             conversationStatus !== "typing" &&
             conversationStatus !== "generating" && (
               <button className="askRestart" type="button" onClick={onRestart}>
