@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import QuestionPractice from "./QuestionPractice";
+import type { CoachProfile } from "../lib/coaches";
 
 export type CommunicationStyle =
   | "Direct"
@@ -22,6 +23,18 @@ export type PreparedQuestion = {
   question: string;
   destination: AskDestination;
   communicationStyle: CommunicationStyle;
+};
+
+export type CoachConversationAnswer = {
+  prompt: string;
+  answer: string;
+};
+
+export type CoachTurn = {
+  acknowledgement: string;
+  question: string;
+  readyToDraft: boolean;
+  closing: string;
 };
 
 const DESTINATIONS: AskDestination[] = [
@@ -67,20 +80,20 @@ const COMMUNICATION_STYLES: Array<{
   description: string;
 }> = [
   {
-    name: "Direct",
-    description: "Say it clearly and get to the point.",
-  },
-  {
     name: "Confident",
     description: "Speak with confidence while staying respectful.",
   },
   {
-    name: "Reflective",
-    description: "Explain how you’re feeling and why it matters.",
-  },
-  {
     name: "Respectful",
     description: "Keep the conversation calm and thoughtful.",
+  },
+  {
+    name: "Direct",
+    description: "Say it clearly and get to the point.",
+  },
+  {
+    name: "Reflective",
+    description: "Explain how you’re feeling and why it matters.",
   },
   {
     name: "Honest",
@@ -89,27 +102,77 @@ const COMMUNICATION_STYLES: Array<{
 ];
 
 type AskPhase =
+  | "greeting"
+  | "greeting-exit"
   | "who"
   | "who-exit"
   | "how"
   | "how-exit"
-  | "builder"
+  | "coach"
   | "typing"
   | "result";
 
-type GenerationStatus = "idle" | "generating" | "success" | "error";
+type ConversationStatus =
+  | "idle"
+  | "thinking"
+  | "typing"
+  | "generating"
+  | "error";
+
+type AskCoach = Pick<
+  CoachProfile,
+  | "id"
+  | "name"
+  | "title"
+  | "cadence"
+  | "greeting"
+  | "thinkingLabel"
+>;
 
 type AskExperienceProps = {
+  coach: AskCoach;
+  onCoachTurn: (
+    destination: AskDestination,
+    style: CommunicationStyle,
+    conversation: CoachConversationAnswer[],
+    signal: AbortSignal
+  ) => Promise<CoachTurn>;
   onGenerate: (
     style: CommunicationStyle,
     destination: AskDestination,
-    detail: string,
+    coachingConversation: CoachConversationAnswer[],
     signal: AbortSignal
   ) => Promise<string>;
   onListen: (question: string) => void;
   onReady: (question: PreparedQuestion) => void;
   onRestart: () => void;
 };
+
+function CoachPresence({ coach }: { coach: AskCoach }) {
+  return (
+    <div className="askCoachPresence">
+      <span className="askCoachMark" aria-hidden="true">
+        {coach.id.slice(0, 1)}
+      </span>
+      <span>
+        <strong>{coach.name}</strong>
+        <small>{coach.title}</small>
+      </span>
+    </div>
+  );
+}
+
+function ConversationIdentity({ coach }: { coach: AskCoach }) {
+  return (
+    <header className="askConversationIdentity">
+      <span className="askConversationBrand" aria-label="RSA">
+        RSA
+      </span>
+      <span className="askConversationIdentityDivider" aria-hidden="true" />
+      <CoachPresence coach={coach} />
+    </header>
+  );
+}
 
 function DestinationIcon({ icon }: { icon: AskDestination["icon"] }) {
   const paths: Record<AskDestination["icon"], string[]> = {
@@ -144,31 +207,67 @@ function DestinationIcon({ icon }: { icon: AskDestination["icon"] }) {
   );
 }
 
+function typingDelay(
+  character: string,
+  index: number,
+  cadence: AskCoach["cadence"]
+) {
+  if (character === "\n") return 320;
+  if (/[.!?]/.test(character)) return cadence === "energizing" ? 180 : 280;
+  if (/[,;:…]/.test(character)) return cadence === "energizing" ? 75 : 120;
+  if (character === " ") return 16;
+
+  const base = {
+    grounded: 32,
+    warm: 29,
+    energizing: 22,
+    thoughtful: 35,
+  }[cadence];
+
+  return base + (index % 4) * 3;
+}
+
 export default function AskExperience({
+  coach,
+  onCoachTurn,
   onGenerate,
   onListen,
   onReady,
   onRestart,
 }: AskExperienceProps) {
-  const [phase, setPhase] = useState<AskPhase>("who");
+  const [phase, setPhase] = useState<AskPhase>("greeting");
   const [destination, setDestination] = useState<AskDestination | null>(null);
   const [style, setStyle] = useState<CommunicationStyle | null>(null);
-  const [builderText, setBuilderText] = useState("");
+  const [greetingText, setGreetingText] = useState("");
+  const [greetingComplete, setGreetingComplete] = useState(false);
+  const [conversationAnswers, setConversationAnswers] = useState<
+    CoachConversationAnswer[]
+  >([]);
+  const [currentPrompt, setCurrentPrompt] = useState("");
+  const [studentDraft, setStudentDraft] = useState("");
+  const [pendingCoachTurn, setPendingCoachTurn] = useState<
+    (CoachTurn & { sequence: number }) | null
+  >(null);
+  const [typedCoachMessage, setTypedCoachMessage] = useState("");
+  const [conversationStatus, setConversationStatus] =
+    useState<ConversationStatus>("idle");
+  const [conversationError, setConversationError] = useState("");
+  const [errorStage, setErrorStage] = useState<"coach" | "generation" | null>(null);
   const [question, setQuestion] = useState("");
   const [typedQuestion, setTypedQuestion] = useState("");
-  const [generationStatus, setGenerationStatus] = useState<GenerationStatus>("idle");
-  const [generationError, setGenerationError] = useState("");
   const root = useRef<HTMLElement>(null);
   const timers = useRef<number[]>([]);
   const mounted = useRef(true);
-  const generationRequest = useRef<AbortController | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
+  const coachSequence = useRef(0);
+  const completedCoachSequence = useRef(0);
 
   useEffect(() => {
     mounted.current = true;
 
     return () => {
       mounted.current = false;
-      generationRequest.current?.abort();
+      activeRequest.current?.abort();
       timers.current.forEach(window.clearTimeout);
     };
   }, []);
@@ -177,6 +276,100 @@ export default function AskExperience({
     const shell = root.current?.closest(".askPageShell");
     if (shell) shell.scrollTop = 0;
   }, [phase]);
+
+  useEffect(() => {
+    if (phase !== "greeting") return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let index = 0;
+    let timer: number | undefined;
+    setGreetingText("");
+    setGreetingComplete(false);
+
+    if (reducedMotion) {
+      setGreetingText(coach.greeting);
+      setGreetingComplete(true);
+      return;
+    }
+
+    function typeGreeting() {
+      index += 1;
+      setGreetingText(coach.greeting.slice(0, index));
+
+      if (index >= coach.greeting.length) {
+        setGreetingComplete(true);
+        return;
+      }
+
+      timer = window.setTimeout(
+        typeGreeting,
+        typingDelay(coach.greeting[index - 1], index, coach.cadence)
+      );
+    }
+
+    timer = window.setTimeout(typeGreeting, 320);
+    return () => window.clearTimeout(timer);
+  }, [coach.cadence, coach.greeting, phase]);
+
+  useEffect(() => {
+    if (conversationStatus !== "typing" || !pendingCoachTurn) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const turn = pendingCoachTurn;
+    const body = turn.readyToDraft ? turn.closing : turn.question;
+    const fullMessage = [turn.acknowledgement, body]
+      .filter(Boolean)
+      .join("\n\n");
+    const sequence = turn.sequence;
+    let index = 0;
+    let timer: number | undefined;
+    let finishTimer: number | undefined;
+    setTypedCoachMessage("");
+
+    function finishCoachMessage() {
+      if (completedCoachSequence.current >= sequence) return;
+      completedCoachSequence.current = sequence;
+
+      finishTimer = window.setTimeout(() => {
+        if (!mounted.current) return;
+
+        if (turn.readyToDraft) {
+          void generateFinalMessage(conversationAnswers);
+        } else {
+          setCurrentPrompt(turn.question);
+          setConversationStatus("idle");
+        }
+      }, reducedMotion ? 0 : 420);
+    }
+
+    if (reducedMotion) {
+      setTypedCoachMessage(fullMessage);
+      finishCoachMessage();
+      return () => window.clearTimeout(finishTimer);
+    }
+
+    function typeCoachMessage() {
+      index += 1;
+      setTypedCoachMessage(fullMessage.slice(0, index));
+
+      if (index >= fullMessage.length) {
+        finishCoachMessage();
+        return;
+      }
+
+      timer = window.setTimeout(
+        typeCoachMessage,
+        typingDelay(fullMessage[index - 1], index, coach.cadence)
+      );
+    }
+
+    timer = window.setTimeout(typeCoachMessage, 280);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(finishTimer);
+    };
+  }, [coach.cadence, conversationAnswers, conversationStatus, pendingCoachTurn]);
 
   useEffect(() => {
     if (phase !== "typing" || !question) return;
@@ -188,7 +381,7 @@ export default function AskExperience({
     function finishTyping() {
       typingTimer = window.setTimeout(() => {
         if (mounted.current) setPhase("result");
-      }, 500);
+      }, reducedMotion ? 0 : 500);
     }
 
     if (reducedMotion) {
@@ -206,26 +399,25 @@ export default function AskExperience({
         return;
       }
 
-      const character = question[index - 1];
-      const delay = /[.!?]/.test(character)
-        ? 300
-        : /[,;:]/.test(character)
-          ? 110
-          : character === " "
-            ? 18
-            : 25 + (index % 4) * 4;
-
-      typingTimer = window.setTimeout(typeNextCharacter, delay);
+      typingTimer = window.setTimeout(
+        typeNextCharacter,
+        typingDelay(question[index - 1], index, coach.cadence)
+      );
     }
 
     typingTimer = window.setTimeout(typeNextCharacter, 180);
-
     return () => window.clearTimeout(typingTimer);
-  }, [phase, question]);
+  }, [coach.cadence, phase, question]);
 
   function after(delay: number, action: () => void) {
     const timer = window.setTimeout(action, delay);
     timers.current.push(timer);
+  }
+
+  function leaveGreeting() {
+    if (!greetingComplete || phase !== "greeting") return;
+    setPhase("greeting-exit");
+    after(420, () => setPhase("who"));
   }
 
   function chooseDestination(nextDestination: AskDestination) {
@@ -241,88 +433,156 @@ export default function AskExperience({
 
     setStyle(nextStyle);
     setPhase("how-exit");
-    after(420, () => setPhase("builder"));
+    after(420, () => {
+      setPhase("coach");
+      void requestCoachTurn(destination, nextStyle, []);
+    });
   }
 
-  async function buildQuestion() {
+  async function requestCoachTurn(
+    activeDestination: AskDestination,
+    activeStyle: CommunicationStyle,
+    conversation: CoachConversationAnswer[]
+  ) {
+    if (activeRequest.current) return;
+
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    setConversationStatus("thinking");
+    setConversationError("");
+    setErrorStage(null);
+
+    try {
+      const reply = await onCoachTurn(
+        activeDestination,
+        activeStyle,
+        conversation,
+        controller.signal
+      );
+
+      if (!mounted.current || controller.signal.aborted) return;
+
+      coachSequence.current += 1;
+      setPendingCoachTurn({ ...reply, sequence: coachSequence.current });
+      setConversationStatus("typing");
+    } catch {
+      if (!mounted.current || controller.signal.aborted) return;
+
+      setConversationStatus("error");
+      setErrorStage("coach");
+      setConversationError(
+        `${coach.name} lost the thread for a moment. Your words are still here.`
+      );
+    } finally {
+      if (activeRequest.current === controller) activeRequest.current = null;
+    }
+  }
+
+  function submitStudentResponse() {
+    const answer = studentDraft.trim();
     if (
-      phase !== "builder" ||
-      generationStatus === "generating" ||
-      generationRequest.current ||
+      conversationStatus !== "idle" ||
+      !answer ||
+      !currentPrompt ||
+      !destination ||
+      !style
+    ) return;
+
+    const nextConversation = [
+      ...conversationAnswers,
+      { prompt: currentPrompt, answer },
+    ];
+    setConversationAnswers(nextConversation);
+    setStudentDraft("");
+    setCurrentPrompt("");
+    void requestCoachTurn(destination, style, nextConversation);
+  }
+
+  async function generateFinalMessage(conversation: CoachConversationAnswer[]) {
+    if (
+      activeRequest.current ||
       !destination ||
       !style ||
-      !builderText.trim()
+      conversation.length < 2
     ) return;
 
     const controller = new AbortController();
-    generationRequest.current = controller;
-    setGenerationError("");
-    setGenerationStatus("generating");
+    activeRequest.current = controller;
+    setConversationStatus("generating");
+    setConversationError("");
+    setErrorStage(null);
 
     try {
       const generatedQuestion = await onGenerate(
         style,
         destination,
-        builderText.trim(),
+        conversation,
         controller.signal
       );
 
       if (!mounted.current || controller.signal.aborted) return;
 
       const nextQuestion = generatedQuestion.trim();
-      if (!nextQuestion) throw new Error("The generated question was empty.");
+      if (!nextQuestion) throw new Error("The generated message was empty.");
 
       setQuestion(nextQuestion);
       setTypedQuestion("");
-      setGenerationStatus("success");
       setPhase("typing");
     } catch {
       if (!mounted.current || controller.signal.aborted) return;
 
-      setGenerationStatus("error");
-      setGenerationError(
-        "I couldn’t find your words just yet. Your thoughts are still here—please try again."
+      setConversationStatus("error");
+      setErrorStage("generation");
+      setConversationError(
+        "Your words are safe. We just need one more try to put them together."
       );
     } finally {
-      if (generationRequest.current === controller) {
-        generationRequest.current = null;
-      }
+      if (activeRequest.current === controller) activeRequest.current = null;
     }
   }
 
-  function updateBuilderText(value: string) {
-    setBuilderText(value.slice(0, 400));
+  function retryConversation() {
+    if (!destination || !style) return;
 
-    if (generationStatus === "error") {
-      setGenerationStatus("idle");
-      setGenerationError("");
+    if (errorStage === "generation") {
+      void generateFinalMessage(conversationAnswers);
+      return;
     }
+
+    void requestCoachTurn(destination, style, conversationAnswers);
+  }
+
+  function resetConversation() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+    setConversationAnswers([]);
+    setCurrentPrompt("");
+    setStudentDraft("");
+    setPendingCoachTurn(null);
+    setTypedCoachMessage("");
+    setConversationStatus("idle");
+    setConversationError("");
+    setErrorStage(null);
+    setQuestion("");
+    setTypedQuestion("");
   }
 
   function changeDestination() {
+    resetConversation();
     setDestination(null);
     setStyle(null);
-    setBuilderText("");
-    setQuestion("");
-    setTypedQuestion("");
-    setGenerationStatus("idle");
-    setGenerationError("");
     setPhase("who");
   }
 
   function changeStyle() {
+    resetConversation();
     setStyle(null);
-    setQuestion("");
-    setTypedQuestion("");
-    setGenerationStatus("idle");
-    setGenerationError("");
     setPhase("how");
   }
 
+  const isGreetingPhase = phase === "greeting" || phase === "greeting-exit";
   const isWhoPhase = phase === "who" || phase === "who-exit";
   const isHowPhase = phase === "how" || phase === "how-exit";
-  const isBuilderPhase = phase === "builder";
-  const isGenerating = generationStatus === "generating";
   const styleArticle = style === "Honest" ? "an" : "a";
 
   return (
@@ -331,8 +591,27 @@ export default function AskExperience({
       className={`askExperience askPhase-${phase}`}
       aria-live={phase === "result" ? "polite" : "off"}
     >
+      {isGreetingPhase && (
+        <div className="askStage askGreetingStage">
+          <ConversationIdentity coach={coach} />
+          <div className="askGreetingMessage" aria-live="polite">
+            <p>
+              {greetingText}
+              {!greetingComplete && <span className="askConversationCursor" />}
+            </p>
+          </div>
+          {greetingComplete && (
+            <button className="askGreetingAction" type="button" onClick={leaveGreeting}>
+              <span>Let’s Talk</span>
+              <span aria-hidden="true">→</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {isWhoPhase && (
         <div className="askStage askWhoStage">
+          <ConversationIdentity coach={coach} />
           <header className="askConversationHeader">
             <p className="askEyebrow">ASK.</p>
             <h1>Who are you getting ready to talk to?</h1>
@@ -371,6 +650,7 @@ export default function AskExperience({
 
       {isHowPhase && destination && (
         <div className="askStage askHowStage">
+          <ConversationIdentity coach={coach} />
           <button
             className="askChosenDestination"
             type="button"
@@ -418,67 +698,97 @@ export default function AskExperience({
         </div>
       )}
 
-      {isBuilderPhase && destination && style && (
-        <div className="askStage askBuilderStage">
-          <div className="askCoachPresence">
-            <span className="askCoachMark" aria-hidden="true">R</span>
-            <span>
-              <strong>Coach Ray</strong>
-              <small>Calm Conversation</small>
-            </span>
-          </div>
+      {phase === "coach" && destination && style && (
+        <div className="askStage askLiveCoachStage">
+          <ConversationIdentity coach={coach} />
 
-          <header className="askBuilderHeader">
-            <p className="askEyebrow">QUESTION BUILDER</p>
-            <h1>Tell me what’s going on.</h1>
-            <p>Start wherever you are. Your words don’t have to be perfect.</p>
-          </header>
+          <div className="askLiveTranscript" aria-label={`Conversation with ${coach.name}`}>
+            {conversationAnswers.map((turn, index) => (
+              <div className="askConversationExchange" key={`${turn.prompt}-${index}`}>
+                <p className="askTranscriptCoach">{turn.prompt}</p>
+                <div className="askTranscriptStudent">
+                  <span>You</span>
+                  <p>{turn.answer}</p>
+                </div>
+              </div>
+            ))}
 
-          <div className="askBuilderInput">
-            <label htmlFor="ask-builder-text">What’s on your mind?</label>
-            <textarea
-              id="ask-builder-text"
-              value={builderText}
-              onChange={(event) => updateBuilderText(event.target.value)}
-              rows={7}
-              maxLength={400}
-              disabled={isGenerating}
-              placeholder="Type whatever is on your mind..."
-            />
-            <span>{builderText.length}/400</span>
-          </div>
-
-          <button
-            className={`askBuildAction${isGenerating ? " askBuildActionLoading" : ""}`}
-            type="button"
-            disabled={!builderText.trim() || isGenerating}
-            onClick={buildQuestion}
-            aria-busy={isGenerating}
-          >
-            <span>{isGenerating ? "Finding your words…" : "Help Me Say It"}</span>
-            {isGenerating ? (
-              <span className="askBuildSpinner" aria-hidden="true" />
-            ) : (
-              <span className="askBuildArrow" aria-hidden="true">→</span>
+            {conversationStatus === "thinking" && (
+              <div className="askCoachThinking" role="status" aria-live="polite">
+                <span>{coach.thinkingLabel}</span>
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+                <i aria-hidden="true" />
+              </div>
             )}
-          </button>
 
-          {generationError && (
-            <p className="askBuildError" role="alert">
-              {generationError}
-            </p>
+            {(conversationStatus === "typing" ||
+              conversationStatus === "idle" ||
+              conversationStatus === "generating") &&
+              typedCoachMessage && (
+                <div className="askCurrentCoachMessage" aria-live="polite">
+                  <p>
+                    {typedCoachMessage}
+                    {conversationStatus === "typing" && (
+                      <span className="askConversationCursor" />
+                    )}
+                  </p>
+                </div>
+              )}
+
+            {conversationStatus === "generating" && (
+              <div className="askCoachGenerating" role="status" aria-live="polite">
+                <span>Finding your words…</span>
+                <span className="askBuildSpinner" aria-hidden="true" />
+              </div>
+            )}
+
+            {conversationStatus === "error" && (
+              <div className="askConversationError" role="alert">
+                <p>{conversationError}</p>
+                <button type="button" onClick={retryConversation}>Try again</button>
+              </div>
+            )}
+          </div>
+
+          {conversationStatus === "idle" && currentPrompt && (
+            <div className="askConversationComposer">
+              <label htmlFor="ask-conversation-response">
+                Your response to {coach.name}
+              </label>
+              <textarea
+                id="ask-conversation-response"
+                value={studentDraft}
+                onChange={(event) => setStudentDraft(event.target.value.slice(0, 500))}
+                rows={4}
+                maxLength={500}
+                placeholder={`Tell ${coach.name.replace("Coach ", "")} what you’re thinking...`}
+              />
+              <button
+                type="button"
+                disabled={!studentDraft.trim()}
+                onClick={submitStudentResponse}
+                aria-label={`Send response to ${coach.name}`}
+              >
+                <span>Send</span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
           )}
 
-          {!isGenerating && (
-            <button className="askRestart" type="button" onClick={onRestart}>
-              Start this journey over
-            </button>
-          )}
+          {conversationStatus !== "thinking" &&
+            conversationStatus !== "typing" &&
+            conversationStatus !== "generating" && (
+              <button className="askRestart" type="button" onClick={onRestart}>
+                Start this journey over
+              </button>
+            )}
         </div>
       )}
 
       {(phase === "typing" || phase === "result") && destination && style && question && (
         <div className="askStage askResultStage">
+          <ConversationIdentity coach={coach} />
           <header className="askResultHeader">
             <p className="askEyebrow">YOUR WORDS.</p>
             <h1>Here’s a way to begin.</h1>

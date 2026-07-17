@@ -7,6 +7,8 @@ import CoachSelection, {
 } from "./components/CoachSelection";
 import AskExperience, {
   type AskDestination,
+  type CoachConversationAnswer,
+  type CoachTurn,
   type CommunicationStyle,
   type PreparedQuestion,
 } from "./components/AskExperience";
@@ -174,10 +176,64 @@ export default function HomePage() {
     refreshSavedQuestions();
   }
 
+  async function getCoachTurn(
+    destination: AskDestination,
+    voice: CommunicationStyle,
+    conversation: CoachConversationAnswer[],
+    signal: AbortSignal
+  ): Promise<CoachTurn> {
+    if (!coachProfile) throw new Error("Choose a coach to continue.");
+
+    const controller = new AbortController();
+    const abortRequest = () => controller.abort();
+    const requestTimeout = window.setTimeout(abortRequest, 15000);
+
+    signal.addEventListener("abort", abortRequest, { once: true });
+
+    try {
+      const response = await fetch("/api/coach", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          coachId: coachProfile.id,
+          destination: destination.apiLabel,
+          voice,
+          conversation,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Unable to continue the coaching conversation.");
+      }
+
+      const data = (await response.json()) as Partial<CoachTurn>;
+      const turn: CoachTurn = {
+        acknowledgement: String(data.acknowledgement ?? "").trim(),
+        question: String(data.question ?? "").trim(),
+        readyToDraft: Boolean(data.readyToDraft),
+        closing: String(data.closing ?? "").trim(),
+      };
+
+      if (
+        !turn.acknowledgement ||
+        (!turn.readyToDraft && !turn.question) ||
+        (turn.readyToDraft && !turn.closing)
+      ) {
+        throw new Error("The coaching response was incomplete.");
+      }
+
+      return turn;
+    } finally {
+      window.clearTimeout(requestTimeout);
+      signal.removeEventListener("abort", abortRequest);
+    }
+  }
+
   async function getTeacherQuestion(
     voice: CommunicationStyle,
     destination: AskDestination,
-    detail: string,
+    coachingConversation: CoachConversationAnswer[],
     signal: AbortSignal
   ) {
     setAiTeacherQuestion("");
@@ -194,17 +250,9 @@ export default function HomePage() {
         signal: controller.signal,
         body: JSON.stringify({
           voice,
-          detail,
-          coach: coachProfile
-            ? {
-                name: coachProfile.name,
-                title: coachProfile.title,
-                supportType: coachProfile.supportType,
-                firstPrompt: coachProfile.firstPrompt,
-                tone: coachProfile.tone,
-                destination: destination.apiLabel,
-              }
-            : null,
+          coachingConversation,
+          coachId: coachProfile?.id,
+          destination: destination.apiLabel,
         }),
       });
 
@@ -239,7 +287,7 @@ export default function HomePage() {
     </main>
   );
 }
-if (!coachChoice) {
+if (!coachChoice || !coachProfile) {
   if (showSavedQuestions) {
     return (
       <main className="card savedQuestionsPage">
@@ -288,6 +336,8 @@ if (!coachChoice) {
       <PageEnter key={teacherScreenKey}>
       {step === 4 && (
         <AskExperience
+          coach={coachProfile}
+          onCoachTurn={getCoachTurn}
           onGenerate={getTeacherQuestion}
           onListen={playVoice}
           onReady={(prepared: PreparedQuestion) => {
@@ -438,6 +488,10 @@ if (!coachChoice) {
             </div>
 
             <div className="braveActions braveSequence braveSequenceAction">
+              <div className="braveSaveIntroduction">
+                <strong>Want to keep this for later?</strong>
+                <p>You can come back when you’re ready to practice or use it.</p>
+              </div>
               <button
                 className="braveAction"
                 onClick={finishBraveJourney}
